@@ -1,0 +1,151 @@
+---
+import Header from '../components/Header.astro';
+import { ArrowUp, ArrowUpRight } from '@lucide/astro';
+import '../styles/global.css';
+import sans from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  noIndex?: boolean;
+}
+const { title, description, noIndex } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const social = new URL('/social.png', Astro.site);
+const profiles = { LinkedIn: 'https://www.linkedin.com/in/alonbar1/', GitHub: 'https://github.com/alonilk2' };
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': Astro.site + '#alon',
+      name: 'Alon Barenboim',
+      jobTitle: 'Full-Stack Software Engineer',
+      url: Astro.site,
+      sameAs: Object.values(profiles),
+    },
+    {
+      '@type': 'WebSite',
+      name: 'Alon Barenboim',
+      url: Astro.site,
+      inLanguage: 'en',
+      author: { '@id': Astro.site + '#alon' },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noIndex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/ab.svg" type="image/svg+xml" />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin="anonymous" />
+    <meta name="theme-color" content="#f8f7f2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={social} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Alon Barenboim · Full-stack software engineer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(graph)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>© {new Date().getFullYear()} Alon Barenboim</span>
+        {Object.entries(profiles).map(([name, url]) => (
+          <a href={url}>
+            {name}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        ))}
+        <a href="#top">
+          Back to top <ArrowUp aria-hidden="true" />
+        </a>
+      </div>
+    </footer>
+    <script>
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('entered');
+              observer.unobserve(entry.target);
+            }
+          }
+        });
+        document.querySelectorAll('[data-reveal]').forEach((section) => observer.observe(section));
+      }
+    </script>
+  </body>
+</html>
+<style>
+  .skip {
+    position: absolute;
+    top: -6em;
+    padding: 1em;
+    background: var(--blue);
+    color: white;
+    z-index: 2;
+  }
+  .skip:focus {
+    top: 0;
+  }
+  footer {
+    background: #111;
+    color: #f8f7f2;
+  }
+  footer div {
+    display: flex;
+    align-items: center;
+    gap: 1.8rem;
+    flex-wrap: wrap;
+    border-top: 1px solid #555;
+    padding: 2rem 0;
+    font-size: clamp(1rem, 1.2vw, 1.3rem);
+  }
+  footer span {
+    margin-right: auto;
+  }
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1em;
+  }
+  footer a:hover {
+    color: #a4afff;
+  }
+  footer a:focus-visible {
+    outline-color: #a4afff;
+  }
+  footer a svg {
+    width: 1em;
+  }
+  @media (max-width: 660px) {
+    footer span {
+      width: 100%;
+    }
+    footer div {
+      gap: 1rem;
+      justify-content: space-between;
+      font-size: 0.9rem;
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import Site from '../layouts/Site.astro';
+import { ArrowLeft } from '@lucide/astro';
+---
+
+<Site title="Page not found — Alon Barenboim" description="This page couldn’t be found." noIndex>
+  <div class="wrap">
+    <p>404</p>
+    <h1>
+      Page <em>not found.</em>
+    </h1>
+    <a class="cta" href="/">
+      <ArrowLeft aria-hidden="true" /> Back home
+    </a>
+  </div>
+</Site>
+<style>
+  .wrap {
+    padding-block: var(--space);
+    min-height: 76vh;
+  }
+  h1 {
+    font-size: clamp(4rem, 10vw, 11rem);
+    margin: 1rem 0 3rem;
+  }
+  p {
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--blue);
+  }
+</style>
