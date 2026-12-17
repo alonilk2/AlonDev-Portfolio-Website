@@ -1,0 +1,278 @@
+---
+import Site from '../../layouts/Site.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { ArrowUpRight, ArrowLeft } from '@lucide/astro';
+
+export async function getStaticPaths() {
+  const items = await getCollection('work');
+  return items.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+interface Props {
+  item: CollectionEntry<'work'>;
+}
+const { item } = Astro.props;
+const { Content } = await render(item);
+const {
+  title,
+  description,
+  role,
+  tools,
+  desktop,
+  mobile,
+  detail,
+  detailAlt,
+  url,
+  industry,
+  photo,
+  photoAlt,
+} = item.data;
+---
+
+<Site title={title + ' — A project by Alon Barenboim'} description={description}>
+  <article class="wrap">
+    <a class="back" href="/#work">
+      <ArrowLeft size={20} aria-hidden="true" /> Back to work
+    </a>
+    <section class="opening grid">
+      <h1>{title}</h1>
+      <div>
+        <p>{description}</p>
+        <a class="underlined" href={url}>
+          Visit live site <ArrowUpRight aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+    <figure class="screens">
+      <Picture
+        src={desktop}
+        formats={['avif', 'webp']}
+        widths={[640, 1080, 1440]}
+        sizes="(max-width: 600px) 82vw, 60vw"
+        loading="eager"
+        fetchpriority="high"
+        alt={title + ' homepage on desktop'}
+      />
+      <Picture
+        src={mobile}
+        formats={['avif', 'webp']}
+        widths={[390, 780]}
+        sizes="(max-width: 600px) 53vw, 18vw"
+        loading="eager"
+        alt={title + ' homepage on mobile'}
+      />
+    </figure>
+    <dl>
+      <div>
+        <dt>Industry</dt>
+        <dd>{industry}</dd>
+      </div>
+      <div>
+        <dt>My role</dt>
+        <dd>{role}</dd>
+      </div>
+      <div>
+        <dt>Built with</dt>
+        <dd>{tools.join(', ')}</dd>
+      </div>
+    </dl>
+    <div class="story grid">
+      <div class="portrait">
+        <Picture
+          src={photo}
+          widths={[520, 800, 1200]}
+          formats={['avif', 'webp']}
+          sizes="(max-width: 820px) 90vw, 37vw"
+          alt={photoAlt}
+        />
+      </div>
+      <div class="text">
+        <Content />
+      </div>
+    </div>
+    <figure class="detail" data-reveal>
+      <Picture
+        src={detail}
+        widths={[640, 1080, 1440]}
+        formats={['avif', 'webp']}
+        sizes="(max-width: 820px) 86vw, 76vw"
+        alt={detailAlt}
+      />
+      <figcaption>Course formats and syllabus on the live site, in Hebrew.</figcaption>
+    </figure>
+  </article>
+  <div class="closing">
+    <h2>
+      What would you <em>like to build?</em>
+    </h2>
+    <a class="cta" href="/#contact">
+      Start a project <ArrowUpRight aria-hidden="true" />
+    </a>
+  </div>
+</Site>
+<style>
+  .back {
+    display: inline-flex;
+    gap: 0.4em;
+    align-items: center;
+    margin: 2rem 0;
+    font-size: 1.05rem;
+    font-weight: 650;
+  }
+  .back:hover,
+  .underlined {
+    color: var(--blue);
+  }
+  .opening {
+    align-items: center;
+    margin: 2vw 0 4vw;
+  }
+  h1 {
+    grid-column: span 7;
+    font-size: min(9.7vw, 10rem);
+    line-height: 0.97;
+    max-width: 5.5em;
+  }
+  .opening div {
+    grid-column: span 5;
+    font-size: clamp(1.15rem, 1.85vw, 2rem);
+    line-height: 1.36;
+  }
+  .underlined {
+    margin-top: 1.25em;
+    font-weight: 700;
+  }
+  .screens {
+    background: #dfe5fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4%;
+    padding: 5.5%;
+  }
+  figure :global(img) {
+    width: 100%;
+    height: auto;
+    box-shadow: 0 10px 32px #10205524;
+    border-radius: 6px;
+  }
+  .screens :global(picture:first-child) {
+    width: 74%;
+  }
+  .screens :global(picture:last-child) {
+    width: 22%;
+  }
+  dl {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-block: 2.3rem;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    color: var(--muted);
+    margin-bottom: 0.5em;
+  }
+  dd {
+    font-size: var(--copy);
+    font-weight: 650;
+  }
+  .story {
+    align-items: start;
+    margin-block: var(--space);
+  }
+  .portrait {
+    grid-column: span 5;
+    position: sticky;
+    top: 3rem;
+  }
+  .portrait :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4/5;
+    object-fit: cover;
+    object-position: bottom;
+    filter: grayscale(1);
+  }
+  .text {
+    grid-column: 7/-1;
+  }
+  .text :global(h2) {
+    font-size: clamp(2rem, 3.3vw, 3.8rem);
+    letter-spacing: -0.048em;
+  }
+  .text :global(p + h2) {
+    margin-top: 1.5em;
+  }
+  .text :global(p) {
+    color: #393939;
+    font-size: var(--copy);
+    line-height: 1.57;
+    margin-top: 1em;
+    max-width: 56ch;
+  }
+  .detail {
+    background: #dfe5fa;
+    padding: 6% 8% 3%;
+    text-align: center;
+  }
+  figcaption {
+    font-size: 1.06rem;
+    margin-top: 1.5rem;
+  }
+  .closing {
+    padding: var(--space) 5%;
+    text-align: center;
+  }
+  .closing h2 {
+    margin-bottom: 0.6em;
+  }
+  @media (max-width: 820px) {
+    .opening {
+      margin-bottom: 2.5rem;
+      gap: 1.8rem;
+    }
+    .opening div,
+    h1,
+    .portrait,
+    .text {
+      grid-column: 1/-1;
+    }
+    h1 {
+      font-size: 15vw;
+    }
+    .story {
+      gap: 2.4rem;
+    }
+    .portrait {
+      position: static;
+    }
+    .portrait :global(img) {
+      aspect-ratio: 1.1;
+      object-position: 50% 80%;
+    }
+    dl {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .detail {
+      padding: 3%;
+    }
+    figcaption {
+      font-size: 1rem;
+      margin: 1em 0.5em;
+    }
+  }
+  @media (max-width: 600px) {
+    .screens {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .screens :global(picture:first-child) {
+      width: 100%;
+    }
+    .screens :global(picture:last-child) {
+      width: 60%;
+    }
+  }
+</style>
