@@ -71,6 +71,11 @@ const {
         alt={title + (he ? ' בטלפון' : ' homepage on mobile')}
       />
     </figure>
+    <p class="edition">
+      {he
+        ? 'צילומי המסך מתעדים את גרסת האקדמיה שפיתחתי. האתר הפעיל התעדכן מאז ומציג גם טיפולי פנים.'
+        : 'These screens show the academy website I built. The current site has since expanded to include facial treatments.'}
+    </p>
     <dl>
       <div>
         <dt>{he ? 'תחום' : 'Industry'}</dt>
@@ -111,8 +116,8 @@ const {
       />
       <figcaption>
         {he
-          ? 'מסלולי הלימוד ותוכנית הקורס כפי שהם מוצגים באתר.'
-          : 'Course formats and syllabus on the live site, in Hebrew.'}
+          ? 'תצוגת מסלולי הלימוד ותוכנית הקורס בגרסה המתועדת.'
+          : 'Course formats and syllabus in the original Hebrew interface.'}
       </figcaption>
     </figure>
     <div class="see-also">
@@ -142,6 +147,11 @@ const {
   </div>
 </Site>
 <style>
+  .edition {
+    color: var(--muted);
+    margin-top: 1rem;
+    line-height: 1.5;
+  }
   .see-also {
     display: flex;
     flex-wrap: wrap;

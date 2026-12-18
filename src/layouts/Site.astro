@@ -6,7 +6,6 @@ import '../styles/global.css';
 import sans from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 import heebo from '@fontsource-variable/heebo/files/heebo-hebrew-wght-normal.woff2?url';
-import frank from '@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-500-normal.woff2?url';
 interface Props {
   title: string;
   description: string;
@@ -113,7 +112,7 @@ const graph = {
       </>
     )}
     <link rel="icon" href="/ab.svg" type="image/svg+xml" />
-    {(he ? [heebo, frank] : [sans, serif]).map((font) => (
+    {(he ? [heebo] : [sans, serif]).map((font) => (
       <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
     ))}
     <meta name="theme-color" content="#f8f7f2" />

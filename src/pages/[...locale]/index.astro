@@ -248,9 +248,10 @@ const steps = he
     line-height: 1.08;
   }
   :global([dir='rtl']) .hero h1 em {
-    font-size: 1.02em;
+    font-size: 0.87em;
     line-height: 1.12;
   }
+
   .hero {
     padding-block: clamp(3rem, 4vw, 4.4rem);
     align-items: center;
@@ -496,6 +497,10 @@ const steps = he
     }
     :global([dir='rtl']) .hero h1 {
       font-size: 11vw;
+    }
+    :global([dir='rtl']) .hero h1 em {
+      font-size: 1em;
+      text-wrap: balance;
     }
     .actions {
       justify-content: center;

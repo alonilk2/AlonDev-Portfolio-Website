@@ -22,7 +22,7 @@ I used a repeated structure for the two programs so visitors can recognize the l
 
 ## Match the form to the conversation
 
-The consultation route leads to questions about the student's experience and ambitions. Those answers give the person returning the call a place to start. A haircut customer can skip those questions entirely.
+In the version I built, the consultation route asked about the student's experience and ambitions. Those answers give the person returning the call a place to start. A haircut customer can skip those questions entirely.
 
 For another school, I would ask the person who handles inquiries to review every field. If an answer would never change the first conversation, consider removing the question.
 

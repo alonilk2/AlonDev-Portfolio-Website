@@ -18,7 +18,6 @@ const styles = `
   @font-face {font-family:Manrope;src:url(${font('-variable/manrope/files/manrope-latin-wght-normal')});font-weight:200 800}
   @font-face {font-family:Instrument;src:url(${font('/instrument-serif/files/instrument-serif-latin-400-italic')});font-style:italic}
   @font-face {font-family:Heebo;src:url(${font('-variable/heebo/files/heebo-hebrew-wght-normal')});font-weight:100 900}
-  @font-face {font-family:Frank;src:url(${font('/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-700-normal')});font-weight:700}
   :root{--ink:#101010;--paper:#f8f7f2;--blue:#253dff;--line:#c2c2b9}
   body{margin:0;color:var(--ink);background:var(--paper);font-family:Manrope,Heebo,sans-serif;letter-spacing:-.045em;padding:0 58px}
   header,footer{display:flex;align-items:center;justify-content:space-between}
@@ -35,7 +34,7 @@ const styles = `
   footer svg{width:48px;height:48px}
   :lang(he) :is(header,footer,h1){letter-spacing:normal}
   :lang(he) h1{line-height:1.09}
-  :lang(he) em{font:700 1.075em/1.04 Frank,Manrope,serif;letter-spacing:-.02em}
+  :lang(he) em{font:inherit;letter-spacing:inherit}
   :lang(he) footer svg{transform:scaleX(-1)}
 `;
 const labels = {
@@ -140,9 +139,7 @@ try {
   </body></html>`);
   await page.evaluate(async () => {
     await Promise.all(
-      ['800 90px Manrope', 'italic 90px Instrument', '800 90px Heebo', '700 90px Frank'].map((f) =>
-        document.fonts.load(f),
-      ),
+      ['800 90px Manrope', 'italic 90px Instrument', '800 90px Heebo'].map((f) => document.fonts.load(f)),
     );
     await document.fonts.ready;
   });
