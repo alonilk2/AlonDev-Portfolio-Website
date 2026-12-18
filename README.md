@@ -28,7 +28,7 @@ The tests start a preview on port 4328. To test an existing preview or deploymen
 
 - English routes start at / and Hebrew at /he/. Add matching Markdown entries to en/ and he/ in the work, services or insights collections. Use existing frontmatter as a template. Slugs match across languages. Service and guide order is in src/lib/catalog.ts.
 - Every public page has a corresponding social card in public/share. After editing titles or adding pages, run npm run build, node scripts/social.mjs, then npm run build again before testing. Commit the updated cards.
-- The academy photo comes from [the client site](https://imbarber.com/assets/images/IMG_2174-min.jpg). The other images capture its [live interface](https://imbarber.com/). They document this project only.
+- The academy photo and screenshots illustrate the earlier version of the [client site](https://imbarber.com/). They document this project only.
 - Manrope, Instrument Serif, Heebo and Frank Ruhl Libre are bundled locally. Their licenses are in public.
 
 ## Contact and measurement
