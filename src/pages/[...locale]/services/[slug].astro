@@ -1,0 +1,72 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Site from '../../../layouts/Site.astro';
+import { pageFor, slugOf, catalog, toolFor } from '../../../lib/catalog';
+import PageIntro from '../../../components/PageIntro.astro';
+import ArticleBody from '../../../components/ArticleBody.astro';
+import ReadingList from '../../../components/ReadingList.astro';
+import Contact from '../../../components/Contact.astro';
+export async function getStaticPaths() {
+  return (await getCollection('services')).map(pageFor);
+}
+interface Props {
+  item: CollectionEntry<'services'>;
+}
+const { item } = Astro.props;
+const he = Astro.params.locale === 'he';
+const { Content, headings } = await render(item);
+const { title, description, intro, faq } = item.data;
+const service = slugOf(item);
+const { guides, link, root } = await catalog(he);
+const related = guides.filter((i) => i.data.service === service);
+const tool = toolFor(he, service);
+const label = he ? 'שירותים' : 'Services';
+const questions = he ? 'שאלות נפוצות' : 'Frequently asked questions';
+---
+
+<Site
+  title={title + (he ? ' | אלון ברנבוים' : ' | Alon Barenboim')}
+  description={description}
+  kind="Service"
+  name={title}
+  section={{ label, path: root + '#services' }}
+>
+  <PageIntro he={he} title={title} intro={intro} category={label} section="#services" mark={service} cta />
+  <ArticleBody he={he} headings={headings}>
+    <a slot="extra" href="#questions">
+      {questions}
+    </a>
+    <Content />
+    {service === 'web-development' && (
+      <section class="callout">
+        <h2>{he ? 'דוגמה מפרויקט האקדמיה' : 'Inside the academy project'}</h2>
+        <p>
+          {he
+            ? 'איך מאפשרים ללקוח לקבוע תור לתספורת ולתלמיד לבחור מסלול לימוד באותו אתר?'
+            : 'How can a single website help a client book a haircut and a student choose a course?'}
+        </p>
+        <a href={root + 'work/mavlayev-academy/'}>
+          {he ? 'לסיפור של אקדמיית Mavlayev' : 'Explore Mavlayev Academy'}
+        </a>
+      </section>
+    )}
+    <h2 id="questions">{questions}</h2>
+    {faq.map(({ question, answer }) => (
+      <details>
+        <summary>{question}</summary>
+        <p>{answer}</p>
+      </details>
+    ))}
+  </ArticleBody>
+  <div class="wrap">
+    <ReadingList
+      he={he}
+      title={he ? 'כלים ומדריכים בנושא' : 'Tools and further reading'}
+      links={[
+        { label: tool.title, url: root + 'tools/' + tool.slug + '/' },
+        ...related.map((g) => ({ label: g.data.title, url: link(g) })),
+      ]}
+    />
+  </div>
+  <Contact service={service} />
+</Site>

@@ -1,6 +1,14 @@
 ---
 import { ArrowUpRight, Copy } from '@lucide/astro';
 
+interface Props {
+  service?: string;
+}
+const { service = 'general' } = Astro.props;
+const path = Astro.url.pathname;
+const he = path.startsWith('/he/');
+// Only use the build-time path and service, never the visitor's query string or form data.
+const subject = `${he ? 'פנייה לפרויקט חדש' : 'New project inquiry'} – AlonDev [${he ? 'he' : 'en'} | ${service}] ${path}`;
 const address = 'alonbarenboim@gmail.com';
 ---
 
@@ -8,39 +16,62 @@ const address = 'alonbarenboim@gmail.com';
   <div class="wrap contact-grid">
     <div>
       <h2 id="contact-title">
-        Have a project
+        {he ? 'יש לכם רעיון' : 'Have a project'}
         <br />
-        <em>in mind?</em>
+        <em>{he ? 'לפרויקט?' : 'in mind?'}</em>
       </h2>
-      <p class="intro">Tell me a little about what you’re building. I’d love to hear about it.</p>
+      <p class="intro">
+        {he
+          ? 'ספרו לי מה תרצו לבנות ולמי זה יעזור. אשמח לשמוע גם אם הרעיון עדיין בתחילת הדרך.'
+          : 'Tell me a little about what you’re building. I’d love to hear about it.'}
+      </p>
       <div class="email-line">
-        <a id="contact-address" href={`mailto:${address}`}>
+        {he && <span>דוא״ל</span>}
+        <a id="contact-address" dir="ltr" href={`mailto:${address}`}>
           {address}
         </a>
-        <button id="copy-address" type="button" aria-label="Copy email address" hidden>
+        <button
+          id="copy-address"
+          type="button"
+          aria-label={he ? 'העתקת כתובת הדוא״ל' : 'Copy email address'}
+          hidden
+        >
           <Copy size={19} aria-hidden="true" />
         </button>
       </div>
       <p id="copy-status" role="status"></p>
     </div>
 
-    <form id="contact-form" aria-label="Project inquiry" hidden>
-      <label for="contact-name">Your name</label>
-      <input id="contact-name" name="fullname" autocomplete="name" maxlength="100" required />
+    <form
+      id="contact-form"
+      aria-label={he ? 'פנייה לגבי פרויקט' : 'Project inquiry'}
+      data-subject={subject}
+      hidden
+    >
+      <label for="contact-name">{he ? 'שם מלא' : 'Your name'}</label>
+      <input id="contact-name" dir="auto" name="fullname" autocomplete="name" maxlength="100" required />
 
-      <label for="contact-email">Email address</label>
-      <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+      <label for="contact-email">{he ? 'כתובת דוא״ל' : 'Email address'}</label>
+      <input
+        id="contact-email"
+        dir="ltr"
+        name="email"
+        type="email"
+        autocomplete="email"
+        maxlength="254"
+        required
+      />
 
-      <label for="contact-message">Tell me about your project</label>
-      <textarea id="contact-message" name="content" rows="3" maxlength="5000" required></textarea>
+      <label for="contact-message">{he ? 'ספרו לי על הפרויקט' : 'Tell me about your project'}</label>
+      <textarea id="contact-message" dir="auto" name="content" rows="3" maxlength="5000" required></textarea>
 
       <div hidden>
-        <label for="contact-url">Leave blank</label>
+        <label for="contact-url">{he ? 'השאירו שדה זה ריק' : 'Leave blank'}</label>
         <input id="contact-url" name="website" autocomplete="off" tabindex="-1" />
       </div>
 
       <button type="submit">
-        <span>Send message</span>
+        <span>{he ? 'שליחת הודעה' : 'Send message'}</span>
         <ArrowUpRight size={22} aria-hidden="true" />
       </button>
       <p id="contact-status" role="status"></p>
@@ -51,6 +82,7 @@ const address = 'alonbarenboim@gmail.com';
 <script>
   import { send } from '@emailjs/browser';
 
+  const he = document.documentElement.lang === 'he';
   const address = document.querySelector<HTMLAnchorElement>('#contact-address')!;
   const copy = document.querySelector<HTMLButtonElement>('#copy-address')!;
   const copyStatus = document.querySelector<HTMLElement>('#copy-status')!;
@@ -61,9 +93,12 @@ const address = 'alonbarenboim@gmail.com';
     window.clearTimeout(clearFeedback);
     try {
       await navigator.clipboard.writeText(address.textContent.trim());
-      copyStatus.textContent = 'Email address copied.';
+      copyStatus.textContent = he ? 'כתובת הדוא״ל הועתקה.' : 'Email address copied.';
+      document.dispatchEvent(new CustomEvent('alondev:track', { detail: 'copy_email' }));
     } catch {
-      copyStatus.textContent = 'Please select the address and copy it manually.';
+      copyStatus.textContent = he
+        ? 'סמנו את הכתובת והעתיקו אותה ידנית.'
+        : 'Please select the address and copy it manually.';
     }
     clearFeedback = window.setTimeout(() => {
       copyStatus.textContent = '';
@@ -75,6 +110,15 @@ const address = 'alonbarenboim@gmail.com';
   const label = submit.querySelector('span')!;
   const message = document.querySelector<HTMLElement>('#contact-status')!;
   const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]');
+
+  if (he) {
+    fields.forEach((field) =>
+      field.addEventListener('invalid', () => {
+        if (field.validity.valueMissing) field.setCustomValidity('נא למלא את השדה.');
+        if (field.validity.typeMismatch) field.setCustomValidity('נא להזין כתובת דוא״ל תקינה.');
+      }),
+    );
+  }
 
   form.addEventListener('input', (event) => {
     const field = event.target;
@@ -91,14 +135,14 @@ const address = 'alonbarenboim@gmail.com';
     if (data.get('website')) return;
     for (const field of fields) {
       if (!field.value.trim()) {
-        field.setCustomValidity('Please enter a value.');
+        field.setCustomValidity(he ? 'נא למלא את השדה.' : 'Please enter a value.');
         field.reportValidity();
         return;
       }
     }
 
     submit.disabled = true;
-    label.textContent = 'Sending…';
+    label.textContent = he ? 'ההודעה נשלחת…' : 'Sending…';
     message.textContent = '';
     fields.forEach((field) => {
       field.readOnly = true;
@@ -112,20 +156,23 @@ const address = 'alonbarenboim@gmail.com';
         {
           fullname: String(data.get('fullname')).trim(),
           email: String(data.get('email')).trim(),
-          subject: 'New project inquiry – AlonDev',
+          subject: form.dataset.subject!,
           content: String(data.get('content')).trim(),
         },
         { publicKey: 'ksha_y5zBwYyqOlzl' },
       );
       form.reset();
-      message.textContent = 'Thanks! Your message was sent.';
+      message.textContent = he ? 'תודה! ההודעה נשלחה.' : 'Thanks! Your message was sent.';
+      document.dispatchEvent(new CustomEvent('alondev:track', { detail: 'generate_lead' }));
     } catch {
-      message.textContent = 'I couldn’t send your message. Please try again or email me directly.';
+      message.textContent = he
+        ? 'שליחת ההודעה נכשלה. נסו שוב או פנו אליי ישירות בדוא״ל.'
+        : 'I couldn’t send your message. Please try again or email me directly.';
     } finally {
       fields.forEach((field) => {
         field.readOnly = false;
       });
-      label.textContent = 'Send message';
+      label.textContent = he ? 'שליחת הודעה' : 'Send message';
       // EmailJS allows one request per second, including retries.
       window.setTimeout(
         () => {
@@ -177,7 +224,11 @@ const address = 'alonbarenboim@gmail.com';
     align-items: center;
     gap: 0.25rem;
   }
+  .email-line span {
+    margin-inline-end: 0.3em;
+  }
   a {
+    overflow-wrap: anywhere;
     color: inherit;
     font-size: clamp(1.1rem, 1.55vw, 1.65rem);
     font-weight: 600;
@@ -196,6 +247,7 @@ const address = 'alonbarenboim@gmail.com';
   }
   #copy-address {
     width: 44px;
+    flex-shrink: 0;
     height: 44px;
     padding: 0;
     transition: color 0.2s;
@@ -283,6 +335,9 @@ const address = 'alonbarenboim@gmail.com';
   }
   button[type='submit']:enabled:hover svg {
     transform: translate(2px, -2px);
+  }
+  :global([dir='rtl']) .email-line a {
+    font-size: clamp(0.91rem, 4vw, 1.2rem);
   }
   button:disabled {
     cursor: wait;

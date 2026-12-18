@@ -1,0 +1,48 @@
+---
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const marks = [
+  'custom-software',
+  'mvp-development',
+  'web-development',
+  'app-development',
+  'automation',
+  'saas-development',
+];
+const n = marks.indexOf(slug);
+---
+
+<svg viewBox="0 0 128 128" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5">
+  {n === 0 &&
+    [0, 1, 2, 3, 4].map((i) => (
+      <path d={'M10 ' + (38 + i * 13) + 'l54 -24 54 24 -54 24z'} fill="var(--paper)" />
+    ))}
+  {n === 1 &&
+    [0, 1, 2, 3, 4].map((i) => (
+      <circle cx={40 + i * 10} cy={88 - i * 11} r="29" fill={i === 4 ? 'currentColor' : 'var(--paper)'} />
+    ))}
+  {n === 2 &&
+    [0, 1, 2, 3, 4].map((i) => (
+      <rect x={12 + i * 8} y={14 + i * 10} width="72" height="59" rx="5" fill="var(--paper)" />
+    ))}
+  {n === 3 &&
+    [0, 1, 2, 3].map((i) => (
+      <rect
+        x="45"
+        y="12"
+        width="52"
+        height="94"
+        rx="12"
+        transform={'rotate(' + (i * 17 - 25) + ' 64 87)'}
+        fill="var(--paper)"
+      />
+    ))}
+  {n === 4 &&
+    [0, 1, 2, 3, 4, 5].map((i) => (
+      <ellipse cx="64" cy="64" rx="23" ry="52" transform={'rotate(' + i * 30 + ' 64 64)'} />
+    ))}
+  {n === 5 &&
+    [0, 1, 2, 3, 4, 5].map((i) => <ellipse cx="64" cy={95 - i * 12} rx="47" ry="18" fill="var(--paper)" />)}
+</svg>

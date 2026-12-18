@@ -1,0 +1,176 @@
+---
+import Tool from './Tool.astro';
+
+interface Props {
+  he: boolean;
+}
+const { he } = Astro.props;
+const t = (en: string, hebrew: string) => (he ? hebrew : en);
+const metrics = [
+  ['manual', t('Hours per year today', 'שעות עבודה כיום בשנה')],
+  ['saved', t('Hours freed per year', 'שעות שמתפנות בשנה')],
+  ['value', t('Annual time value', 'שווי הזמן שמתפנה בשנה')],
+  ['total', t('First-year costs', 'עלות בשנה הראשונה')],
+  ['roi', t('First-year return', 'החזר השקעה בשנה הראשונה')],
+  ['months', t('Months to recover setup cost', 'חודשים לכיסוי עלות ההקמה')],
+];
+---
+
+<Tool
+  id="automation"
+  {he}
+  heading={t('Your workflow', 'תהליך העבודה שלכם')}
+  results={t('First-year net value', 'שווי נטו בשנה הראשונה')}
+>
+  <label>
+    {t('Minutes per task', 'דקות לכל ביצוע')}
+    <input name="minutes" type="number" min="0.1" max="100000" step="0.1" value="20" required />
+  </label>
+  <label>
+    {t('Hourly labor cost (₪)', 'עלות שעת עבודה (₪)')}
+    <input name="rate" type="number" min="0" max="10000" step="0.01" value="120" required />
+  </label>
+  <label>
+    {t('Repetitions', 'מספר ביצועים')}
+    <input name="count" type="number" min="1" max="1000000" value="15" required />
+  </label>
+  <label>
+    {t('Time period', 'פרק זמן')}
+    <select name="frequency">
+      <option value="260">{t('Per workday', 'בכל יום עבודה')}</option>
+      <option value="52" selected>
+        {t('Per week', 'בכל שבוע')}
+      </option>
+      <option value="12">{t('Per month', 'בכל חודש')}</option>
+      <option value="1">{t('Per year', 'בכל שנה')}</option>
+    </select>
+  </label>
+  <label>
+    {t('Setup cost (₪)', 'עלות הקמה (₪)')}
+    <input name="setup" type="number" min="0" max="100000000" step="0.01" value="5000" required />
+  </label>
+  <label>
+    {t('Monthly cost (₪)', 'עלות חודשית (₪)')}
+    <input name="monthly" type="number" min="0" max="10000000" step="0.01" value="250" required />
+  </label>
+  <label class="tool-wide">
+    {t('Estimated reduction in task time (%)', 'שיעור הקיצור המשוער בזמן העבודה (%)')}
+    <input name="share" type="number" min="0" max="100" value="75" required />
+  </label>
+  <p class="tool-note tool-wide">
+    {t(
+      'Replace the example values with your own. Include time spent checking the automated output when estimating the reduction. A year here has 260 workdays or 52 weeks.',
+      'החליפו את נתוני הדוגמה בנתונים שלכם. בחישוב החיסכון הביאו בחשבון גם את הזמן הדרוש לבדיקת התוצר. שנה מחושבת לפי 260 ימי עבודה או 52 שבועות.',
+    )}
+  </p>
+  <Fragment slot="result">
+    <strong class="tool-value" aria-live="polite">
+      <bdi dir="ltr" data-value="net"></bdi>
+    </strong>
+    <dl>
+      {metrics.map(([name, title]) => (
+        <div>
+          <dt>{title}</dt>
+          <dd>
+            <bdi data-value={name}></bdi>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <details>
+      <summary>{t('Compare other time savings', 'השוואה לשיעורי חיסכון אחרים')}</summary>
+      <dl>
+        {[25, 50, 75].map((share) => (
+          <div>
+            <dt>{he ? `קיצור של ${share}% בזמן` : `${share}% less time`}</dt>
+            <dd>
+              <bdi dir="ltr" data-value={'scenario' + share}></bdi>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+    <p class="tool-note">
+      {t(
+        'Net value equals hours freed × hourly cost, less setup and 12 months of operating costs. Return divides this value by first-year costs. Payback assumes steady monthly use.',
+        'השווי נטו הוא מספר השעות שהתפנו כפול עלות השעה, בניכוי ההקמה ועלויות התפעול במשך שנה. שיעור ההחזר מתקבל מחלוקת השווי נטו בעלות השנה הראשונה. זמן ההחזר מניח שימוש חודשי קבוע.',
+      )}
+    </p>
+    <p class="tool-note">
+      {t(
+        'Freed time can help you take on more work. Cash savings depend on whether actual expenses fall.',
+        'את הזמן שהתפנה אפשר להקדיש לעבודה נוספת. חיסכון כספי בפועל תלוי בירידה בהוצאות.',
+      )}
+    </p>
+  </Fragment>
+</Tool>
+
+<script>
+  import { bindTool, money, number } from './interactive';
+
+  bindTool('automation', ({ he, form, panel, output }) => {
+    if (!form.checkValidity()) {
+      panel.querySelectorAll('[data-value]').forEach((node) => {
+        node.textContent = '—';
+      });
+      return '';
+    }
+    const inputs = new FormData(form);
+    const field = (name: string) => Number(inputs.get(name));
+    const hours = (field('minutes') * field('count') * field('frequency')) / 60;
+    const saved = (hours * field('share')) / 100;
+    const value = saved * field('rate');
+    const cost = field('setup') + 12 * field('monthly');
+    const net = value - cost;
+    const benefit = value / 12 - field('monthly');
+    const months = field('setup') / benefit;
+    const payback =
+      field('setup') === 0
+        ? he
+          ? 'אין עלות הקמה'
+          : 'No setup cost'
+        : benefit <= 0
+          ? he
+            ? 'אין החזר בתרחיש זה'
+            : 'No payback'
+          : months < 0.1
+            ? '< 0.1'
+            : number(months);
+
+    output('manual', number(hours));
+    output('saved', number(saved));
+    output('value', money(value));
+    output('total', money(cost));
+    output('net', money(net));
+    output('roi', cost > 0 ? number((net / cost) * 100) + '%' : he ? 'ללא עלות' : 'No cost');
+    output('months', payback);
+    for (const share of [25, 50, 75])
+      output('scenario' + share, money(((hours * share) / 100) * field('rate') - cost));
+    const frequency = form.querySelector('select')!.selectedOptions[0].text;
+    return he
+      ? [
+          'אשמח לבדוק אוטומציה לתהליך הבא.',
+          `משך המשימה הוא ${field('minutes')} דקות, ${field('count')} פעמים ${frequency}. עלות שעת עבודה היא ${money(field('rate'))}.`,
+          `עלויות הדוגמה שלי הן ${money(field('setup'))} להקמה ועוד ${money(field('monthly'))} בחודש.`,
+          `בהנחה של קיצור הזמן ב־${field('share')}% יתפנו כ־${number(saved)} שעות בשנה. השווי נטו המשוער בשנה הראשונה הוא ${money(net)}.`,
+        ].join('\n')
+      : [
+          'I’d like to explore automating a workflow.',
+          `Task length is ${field('minutes')} minutes. It runs ${field('count')} times ${frequency.toLowerCase()} at ${money(field('rate'))}/hour.`,
+          `My example costs are ${money(field('setup'))} for setup plus ${money(field('monthly'))} per month.`,
+          `A ${field('share')}% time reduction frees about ${number(saved)} hours per year. First-year net value is estimated at ${money(net)}.`,
+        ].join('\n');
+  });
+</script>
+
+<style>
+  details {
+    margin-bottom: 1em;
+  }
+  summary {
+    color: #1728ce;
+    cursor: pointer;
+    font-weight: 700;
+    padding-block: 0.45em;
+  }
+</style>

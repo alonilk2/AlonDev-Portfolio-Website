@@ -1,0 +1,119 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import Mark from './Mark.astro';
+interface Props {
+  he: boolean;
+  title: string;
+  intro: string;
+  category?: string;
+  section?: string;
+  mark?: string;
+  byline?: boolean;
+  cta?: boolean;
+}
+const { he, title, intro, category, section, mark, byline = false, cta = false } = Astro.props;
+const root = he ? '/he/' : '/';
+---
+
+<div class="wrap">
+  <nav aria-label={he ? 'נתיב ניווט' : 'Breadcrumb'}>
+    <a href={root}>{he ? 'בית' : 'Home'}</a>
+    {category && (
+      <>
+        <span aria-hidden="true">/</span>
+        <a href={root + section}>{category}</a>
+      </>
+    )}
+  </nav>
+  <div class:list={['title-area', { illustrated: mark }]}>
+    <div>
+      <h1>{title}</h1>
+      <p>{intro}</p>
+      {byline && (
+        <small>
+          {he ? 'מאת אלון ברנבוים' : 'By Alon Barenboim'} ·{' '}
+          <time datetime="2026-12-18">{he ? 'פורסם ב־18 בדצמבר 2026' : 'December 18, 2026'}</time>
+        </small>
+      )}
+      {cta && (
+        <a href="#contact" class="cta">
+          {he ? 'בואו נדבר על הפרויקט' : 'Start a project'} <ArrowUpRight aria-hidden="true" />
+        </a>
+      )}
+    </div>
+    {mark && (
+      <div class="mark">
+        <Mark slug={mark} />
+      </div>
+    )}
+  </div>
+</div>
+<style>
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: clamp(1rem, 1.1vw, 1.22rem);
+    padding-block: 2rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  nav a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+  .title-area {
+    padding-block: clamp(1.5rem, 3vw, 3.7rem) clamp(2.7rem, 5vw, 6rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .illustrated {
+    display: grid;
+    grid-template-columns: 70% 1fr;
+    gap: 4%;
+    align-items: center;
+  }
+  .mark {
+    color: var(--blue);
+    margin: auto;
+    width: min(100%, 21rem);
+  }
+  h1 {
+    font-size: clamp(3rem, 6.65vw, 7.4rem);
+    max-width: 22ch;
+    text-wrap: balance;
+    line-height: 1.01;
+    letter-spacing: -0.06em;
+    overflow-wrap: break-word;
+  }
+  p {
+    font-size: clamp(1.22rem, 2vw, 2.05rem);
+    line-height: 1.37;
+    max-width: 54ch;
+    margin-block-start: 1.25em;
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+  }
+  small {
+    display: block;
+    margin-block-start: 1.8rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.1vw, 1.2rem);
+  }
+  .cta {
+    margin-block-start: 1.45em;
+  }
+  @media (max-width: 740px) {
+    .illustrated {
+      display: block;
+    }
+    .mark {
+      display: none;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 10.7vw, 4.65rem);
+    }
+    nav {
+      padding-block: 1.45rem;
+    }
+  }
+</style>

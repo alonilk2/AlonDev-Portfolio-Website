@@ -1,27 +1,59 @@
 ---
 import Site from '../layouts/Site.astro';
-import { ArrowLeft } from '@lucide/astro';
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
 ---
 
 <Site title="Page not found — Alon Barenboim" description="This page couldn’t be found." noIndex>
-  <div class="wrap">
+  <div class="wrap missing">
     <p>404</p>
-    <h1>
-      Page <em>not found.</em>
-    </h1>
-    <a class="cta" href="/">
-      <ArrowLeft aria-hidden="true" /> Back home
-    </a>
+    <div class="choices">
+      <div>
+        <h1>
+          Page <em>not found.</em>
+        </h1>
+        <a class="cta" href="/">
+          <ArrowLeft aria-hidden="true" /> Back home
+        </a>
+      </div>
+      <div lang="he" dir="rtl">
+        <h2>
+          העמוד <em>לא נמצא.</em>
+        </h2>
+        <a class="cta" href="/he/">
+          <ArrowRight aria-hidden="true" /> חזרה לעמוד הבית
+        </a>
+      </div>
+    </div>
   </div>
 </Site>
 <style>
-  .wrap {
+  .missing {
     padding-block: var(--space);
-    min-height: 76vh;
+    min-height: 70vh;
   }
-  h1 {
-    font-size: clamp(4rem, 10vw, 11rem);
-    margin: 1rem 0 3rem;
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem;
+    justify-content: space-between;
+  }
+  h1,
+  h2 {
+    font-size: clamp(2.8rem, 5.7vw, 6rem);
+    margin: 1rem 0 2rem;
+  }
+  [lang='he'] {
+    font-family: Heebo, sans-serif;
+    width: max-content;
+    max-width: 100%;
+  }
+  [lang='he'] :is(h2, a) {
+    letter-spacing: normal;
+  }
+  [lang='he'] em {
+    font:
+      500 1em 'Frank Ruhl Libre',
+      serif;
   }
   p {
     font-weight: 800;

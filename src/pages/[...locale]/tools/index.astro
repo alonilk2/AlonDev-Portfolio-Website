@@ -1,0 +1,82 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { locales, toolsFor, rootFor } from '../../../lib/catalog';
+import PageIntro from '../../../components/PageIntro.astro';
+import { ArrowUpRight } from '@lucide/astro';
+export function getStaticPaths() {
+  return locales();
+}
+const he = Astro.params.locale === 'he';
+const title = he ? 'כלים לתכנון פרויקט תוכנה' : 'Software project planning tools';
+const description = he
+  ? 'אומדן עלויות, מסמך אפיון ובדיקת כדאיות לאוטומציה. החישובים מתבצעים במכשיר שלכם, ואפשר להשתמש בכלים ללא הרשמה.'
+  : 'Estimate costs, write a brief or calculate the payback of an automation. Your inputs stay on your device unless you choose to share them. No sign-up required.';
+---
+
+<Site
+  title={title + (he ? ' | אלון ברנבוים' : ' | Alon Barenboim')}
+  name={title}
+  description={description}
+  kind="CollectionPage"
+>
+  <PageIntro he={he} title={title} intro={description} />
+  <div class="wrap list">
+    {toolsFor(he).map((tool, index) => (
+      <a href={rootFor(he) + 'tools/' + tool.slug + '/'}>
+        <div>
+          <small>
+            {he ? 'כלי' : 'Tool'} 0{index + 1}
+          </small>
+          <h2>{tool.title}</h2>
+          <p>{tool.description}</p>
+        </div>
+        <span class="underlined">
+          {he ? 'לפתיחת הכלי' : 'Open tool'}
+          <ArrowUpRight aria-hidden="true" />
+        </span>
+      </a>
+    ))}
+  </div>
+</Site>
+<style>
+  .list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4%;
+    padding-block: var(--space);
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  small,
+  .underlined {
+    color: var(--blue);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  h2 {
+    font-size: clamp(2rem, 3vw, 3.6rem);
+    margin-block: 0.6em;
+  }
+  p {
+    font-size: var(--copy);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  a:hover h2 {
+    color: var(--blue);
+  }
+  @media (max-width: 820px) {
+    .list {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+    a + a {
+      border-top: 1px solid var(--line);
+      padding-top: 2rem;
+    }
+  }
+</style>

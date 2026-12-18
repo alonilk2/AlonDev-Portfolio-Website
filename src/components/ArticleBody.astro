@@ -1,0 +1,24 @@
+---
+import type { MarkdownHeading } from 'astro';
+import '../styles/reading.css';
+interface Props {
+  he: boolean;
+  headings: MarkdownHeading[];
+}
+const { he, headings } = Astro.props;
+---
+
+<div class="wrap reading-grid">
+  <aside>
+    <h2>{he ? 'בעמוד הזה' : 'On this page'}</h2>
+    {headings
+      .filter((h) => h.depth === 2)
+      .map((h) => (
+        <a href={'#' + h.slug}>{h.text}</a>
+      ))}
+    <slot name="extra" />
+  </aside>
+  <article class="prose">
+    <slot />
+  </article>
+</div>

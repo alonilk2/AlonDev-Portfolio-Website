@@ -1,0 +1,136 @@
+---
+interface Props {
+  he: boolean;
+}
+const { he } = Astro.props;
+---
+
+<aside id="analytics-consent" aria-label={he ? 'מדידת שימוש באתר' : 'Optional analytics'} hidden>
+  <div class="wrap">
+    <p>
+      {he
+        ? 'אפשר להשתמש בעוגיות של Google Analytics למדידת ביקורים ופניות?'
+        : 'May I use Google Analytics cookies to measure visits and inquiries?'}
+      <span>{he ? 'אפשר לשנות את הבחירה בתחתית האתר.' : 'You can change your choice in the footer.'}</span>
+    </p>
+    <div class="choices">
+      <button type="button" id="analytics-accept">
+        {he ? 'אישור' : 'Accept'}
+      </button>
+      <button type="button" id="analytics-decline">
+        {he ? 'סירוב' : 'Decline'}
+      </button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  import { setupAnalytics } from '../lib/analytics';
+  setupAnalytics();
+</script>
+
+<style>
+  :global(html) {
+    scroll-padding-block-end: var(--consent-space, 0px);
+  }
+  :global(body) {
+    padding-block-end: var(--consent-space, 0px);
+  }
+  @keyframes appear {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  aside {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 4;
+    max-height: 45dvh;
+    overflow: auto;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--paper);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -5px 22px #1010100a;
+    animation: appear 0.22s ease-out 0.35s both;
+  }
+  .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem 1.4rem;
+    padding-block: 0.85rem;
+  }
+  p {
+    font-size: 1rem;
+    line-height: 1.38;
+    letter-spacing: normal;
+  }
+  p span {
+    color: var(--muted);
+  }
+  .choices {
+    display: flex;
+    gap: 0.65rem;
+  }
+  button {
+    font: inherit;
+    font-weight: 650;
+    color: var(--blue);
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    min-width: 6.5rem;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  button[aria-pressed='true'],
+  button:hover {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+  }
+  @media (max-width: 880px), (max-height: 520px) {
+    p span {
+      display: none;
+    }
+    p,
+    button {
+      font-size: 0.9rem;
+    }
+    .wrap {
+      padding-block: 0.6rem;
+    }
+    button {
+      min-width: 5rem;
+    }
+  }
+  @media (max-width: 580px) {
+    .wrap {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    button {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+  @media (max-height: 420px) {
+    .wrap {
+      flex-direction: row;
+      align-items: center;
+    }
+    p {
+      font-size: 0.83rem;
+    }
+    button {
+      min-width: 4rem;
+    }
+    .choices {
+      gap: 0.4rem;
+    }
+  }
+</style>
