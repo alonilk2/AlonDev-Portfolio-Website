@@ -1,0 +1,310 @@
+---
+import { ArrowUpRight, ArrowDown } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+import Contact from '../../components/Contact.astro';
+import ReadingList from '../../components/ReadingList.astro';
+import { locales, rootFor } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return locales();
+}
+
+const he = Astro.params.locale === 'he';
+const root = rootFor(he);
+const title = he ? 'פיתוח מערכות AI וסוכנים לעסקים' : 'AI engineering for business applications';
+const description = he
+  ? 'איך משלבים בינה מלאכותית בתוכנה עסקית? התנסו בשיבוץ טכנאים ובאפיון פרויקטים, וראו איך סוכן בודק אילוצים, מפעיל כלים ועוצר לאישור.'
+  : 'Explore AI agents, workflow automation and optimization through two interactive demos. See how software checks constraints and asks for human approval.';
+const examples = [
+  {
+    id: 'agents',
+    label: he ? 'סוכנים אוטונומיים' : 'AI agents',
+    title: he
+      ? 'טכנאית נעדרת היום. מי יגיע ללקוחות שלה?'
+      : 'A technician calls in sick. Who covers her visits?',
+    text: he
+      ? 'במערכת Orchestra AI משובצים שמונה טכנאים ל־24 קריאות באזור חיפה. בחרו בתרחיש ההיעדרות ועקבו אחרי הכלים שהסוכן מפעיל כדי לבדוק מי זמין ולמי יש את הציוד המתאים.'
+      : 'In Orchestra AI, eight technicians cover 24 jobs around Haifa. Choose the sick day scenario and follow the agent’s tool calls as it checks availability and equipment.',
+    challenge: he
+      ? 'בדקו אילו ביקורים עברו לשעה אחרת ואילו קריאות נשארו ללא שיבוץ. בגרסה החיה, עדכון יומן ההדגמה דורש אישור מפורש שלכם.'
+      : 'Check which visits moved and which calls still need attention. In the live version, the demo schedule changes only after your approval.',
+    href: root + 'lab/',
+    action: he ? 'לשיבוץ מחדש במערכת Orchestra AI' : 'Replan a shift in Orchestra AI',
+  },
+  {
+    id: 'optimization',
+    label: he ? 'תכנון ואופטימיזציה' : 'Optimization',
+    title: he ? 'האם אפשר להגיע בזמן גם בלי שעות נוספות?' : 'Can we keep the appointments without overtime?',
+    text: he
+      ? 'במערכת שיבוץ אני מפריד בין הבנת הבקשה לבין חישוב המסלול. מודל שפה יכול לזהות מה השתנה מתוך הודעה. מנוע אופטימיזציה בודק זמני נסיעה, משמרות וחלונות שירות מול הכללים שקבעתם.'
+      : 'I separate interpreting the request from calculating the route. A language model can identify a change in a message. An optimizer checks travel times, shifts and service windows against your rules.',
+    challenge: he
+      ? 'השוו בין החלופות לפי מספר הקריאות שקיבלו מענה והעלות הנוספת. בגרסה החיה אפשר גם להתיר או לאסור שעות נוספות ולחשב מחדש את המסלולים.'
+      : 'Compare how many calls each plan covers and what it costs. In the live version, try changing the overtime policy and recalculating the routes.',
+    href: root + 'lab/',
+    action: he ? 'להשוואת חלופות השיבוץ' : 'Compare scheduling options',
+  },
+  {
+    id: 'applications',
+    label: he ? 'אפליקציות מבוססות AI' : 'AI-native applications',
+    title: he
+      ? 'לקוח רוצה מערכת הזמנות. מה צריך לברר לפני שמתחילים?'
+      : 'A client wants a booking system. What’s missing from the brief?',
+    text: he
+      ? 'אם שני לקוחות בוחרים באותה שעה, מי מקבל את התור? שאלה כזו יכולה לשנות את היקף הפיתוח. בהדגמה השנייה תראו איך מפיקים מפנייה קצרה אפיון ראשוני, שאלות המשך ואבני דרך.'
+      : 'If two customers choose the same time, who gets the slot? That answer can change the project scope. The intake demo turns an initial inquiry into a draft brief, follow-up questions and milestones.',
+    challenge: he
+      ? 'בדקו אם הטיוטה מבדילה בין מה שהלקוח ביקש במפורש לבין הנחות שצריך לאמת לפני התחייבות.'
+      : 'Check the draft against the original request. Which requirements came from the customer? Which assumptions need a follow-up conversation?',
+    href: root + 'lab/intake/',
+    action: he ? 'להתנסות באפיון פרויקט' : 'Try the intake demo',
+  },
+  {
+    id: 'integrations',
+    label: he ? 'כלים למפתחים' : 'Developer tools',
+    title: he ? 'איך סוכן מקבל גישה לפעולה במערכת קיימת?' : 'How does an agent use an existing API?',
+    text: he
+      ? 'בפרויקט נפרד פיתחתי כלי שקורא מפרט OpenAPI ומייצר ממנו הגדרות כלים לפרוטוקול MCP. לכל פעולה הוא מגדיר שם, תיאור ואת מבנה הנתונים הדרוש להפעלה.'
+      : 'I built a separate developer tool that reads an OpenAPI specification and generates MCP tool definitions. Each operation gets a name, a description and a schema for its inputs.',
+    challenge: he
+      ? 'למשל, פעולה בשם getBook הופכת לכלי בשם get_book שמקבל מזהה ספר. חיבור לשירות אמיתי דורש גם הגדרת הרשאות. רכיבי האימות בפרויקט עדיין בפיתוח.'
+      : 'For example, an operation named getBook becomes a get_book tool that takes a book ID. Connecting a real service also requires a permissions policy. Authentication support is still in development.',
+    href: 'https://github.com/alonilk2/openapi-mcp-generator',
+    action: he ? 'לקוד ולהדגמות בגיטהאב' : 'See the generator on GitHub',
+  },
+];
+---
+
+<Site
+  title={title + (he ? ' | אלון ברנבוים' : ' | Alon Barenboim')}
+  description={description}
+  name={title}
+  kind="Service"
+  section={{ label: he ? 'שירותים' : 'Services', path: root + '#services' }}
+>
+  <div class="wrap">
+    <nav class="crumbs" aria-label={he ? 'נתיב ניווט' : 'Breadcrumb'}>
+      <a href={root}>{he ? 'בית' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <a href={root + '#services'}>{he ? 'שירותים' : 'Services'}</a>
+    </nav>
+    <div class="headline grid">
+      <div>
+        <h1>
+          {he ? 'פיתוח מערכות AI' : 'AI engineering'}
+          <br />
+          <em>{he ? 'לעבודה היומיומית.' : 'for everyday work.'}</em>
+        </h1>
+        <p>
+          {he
+            ? 'אני בונה סוכנים שמקבלים בקשות בשפה טבעית, בודקים מידע במערכות העסק ומציעים פעולה שאפשר לבחון ולאשר.'
+            : 'I build agents that take a request in plain language, check your business systems and propose an action your team can review and approve.'}
+        </p>
+        <a class="cta" href="#contact">
+          {he ? 'בואו נדבר על התהליך שלכם' : 'Discuss your workflow'} <ArrowUpRight aria-hidden="true" />
+        </a>
+      </div>
+      <svg
+        class="mark"
+        viewBox="0 0 360 360"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="6"
+        aria-hidden="true"
+      >
+        {Array.from({ length: 11 }, (_, i) => (
+          <rect
+            x="102"
+            y="41"
+            width="156"
+            height="278"
+            rx="78"
+            transform={'rotate(' + (i * 180) / 11 + ' 180 180)'}
+          />
+        ))}
+      </svg>
+    </div>
+    <section aria-labelledby="demo-title" id="demos">
+      <div class="section-intro">
+        <h2 id="demo-title">{he ? 'איך זה עובד בפועל' : 'How it works in practice'}</h2>
+        <p>
+          {he
+            ? 'שתי ההדגמות משתמשות בנתונים מדומים. במצב המוקלט אפשר להשוות מסלולים ולעיין באפיון לדוגמה. כשהמודל המקומי מחובר אפשר גם להזין בקשות חדשות בעברית או באנגלית.'
+            : 'Both demos use sample data. In replay mode, compare recorded route plans and explore a sample brief. With the local model connected, you can also submit new requests in English or Hebrew.'}
+        </p>
+      </div>
+      <div class="stories">
+        <nav aria-label={he ? 'דוגמאות בעמוד' : 'Examples on this page'}>
+          {examples.map(({ id, label }) => (
+            <a href={'#' + id}>
+              {label} <ArrowDown aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
+        <div>
+          {examples.map(({ id, label, title: question, text, challenge, href, action }) => (
+            <article id={id}>
+              <span>{label}</span>
+              <h3>{question}</h3>
+              <p>{text}</p>
+              <p>{challenge}</p>
+              <a href={href} class="underlined">
+                {action} <ArrowUpRight aria-hidden="true" />
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+    <ReadingList
+      he={he}
+      title={he ? 'איך מתחילים' : 'Planning your project'}
+      links={[
+        {
+          label: he ? 'איתור משימות שמתאימות לאוטומציה' : 'Spot tasks worth automating',
+          url: root + 'insights/automation-opportunities/',
+        },
+        {
+          label: he ? 'חישוב כדאיות לאוטומציה' : 'Estimate automation ROI',
+          url: root + 'tools/automation-roi/',
+        },
+        {
+          label: he ? 'חיבור מערכות בעסק' : 'Connect your business systems',
+          url: root + 'services/automation/',
+        },
+      ]}
+    />
+  </div>
+  <Contact service="ai-engineering" />
+</Site>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 0.8rem;
+    font-size: clamp(1rem, 1.1vw, 1.22rem);
+    padding-block: 2rem;
+    color: var(--muted);
+  }
+  nav a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+  .headline {
+    align-items: center;
+    padding-block: 1rem var(--space);
+  }
+  .headline div {
+    grid-column: span 8;
+  }
+  h1 {
+    font-size: min(7.4vw, 8rem);
+    line-height: 1.04;
+    letter-spacing: -0.067em;
+  }
+  h1 em {
+    font-size: 1.14em;
+  }
+  .headline p {
+    font-size: clamp(1.17rem, 1.78vw, 1.95rem);
+    max-width: 49ch;
+    margin-block: 1.4em;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .mark {
+    grid-column: span 4;
+    width: 100%;
+    color: var(--blue);
+  }
+  .section-intro,
+  .stories {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: 7%;
+    align-items: start;
+  }
+  .section-intro {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(2.3rem, 4.1vw, 4.4rem);
+    align-items: center;
+  }
+  h2 {
+    font-size: clamp(2rem, 3.3vw, 3.6rem);
+    text-wrap: balance;
+  }
+  section p {
+    font-size: clamp(1.12rem, 1.48vw, 1.56rem);
+    max-width: 58ch;
+    line-height: 1.56;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+  .section-intro p {
+    color: var(--muted);
+  }
+  .stories nav {
+    position: sticky;
+    top: 2rem;
+    font-size: var(--copy);
+    font-weight: 650;
+  }
+  .stories nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-block-start: 1px solid var(--line);
+    padding-block: 0.85em;
+  }
+  .stories nav svg {
+    color: var(--blue);
+    width: 1em;
+  }
+  article {
+    padding-block: clamp(2rem, 3vw, 3.2rem) clamp(3rem, 5vw, 5.4rem);
+    scroll-margin-top: 1rem;
+    border-block-start: 1px solid var(--line);
+  }
+  article span,
+  article a {
+    color: var(--blue);
+    font-size: var(--copy);
+    font-weight: 700;
+  }
+  article a:hover {
+    color: var(--ink);
+  }
+  article a {
+    margin-block-start: 1.5rem;
+  }
+  h3 {
+    font-size: clamp(1.88rem, 3.35vw, 3.65rem);
+    max-width: 27ch;
+    margin-block: 0.55em;
+    line-height: 1.1;
+    letter-spacing: -0.044em;
+    text-wrap: balance;
+  }
+  article p + p {
+    margin-block-start: 0.9em;
+  }
+  @media (max-width: 820px) {
+    .headline div {
+      grid-column: 1/-1;
+    }
+    h1 {
+      font-size: 10.45vw;
+    }
+    .mark,
+    .stories nav {
+      display: none;
+    }
+    .section-intro,
+    .stories {
+      display: block;
+    }
+    .section-intro p {
+      margin-top: 1em;
+    }
+  }
+</style>

@@ -2,6 +2,7 @@
 import Site from '../../layouts/Site.astro';
 import { getCollection } from 'astro:content';
 import Feature from '../../components/Feature.astro';
+import LabPreview from '../../components/LabPreview.astro';
 import Contact from '../../components/Contact.astro';
 import { ArrowUpRight } from '@lucide/astro';
 import { catalog, locales, localeFor, toolsFor } from '../../lib/catalog';
@@ -12,6 +13,53 @@ export function getStaticPaths() {
 const he = Astro.params.locale === 'he';
 const { services, guides, link, root } = await catalog(he);
 const projects = await getCollection('work', (item) => item.id.startsWith(localeFor(he) + '/'));
+const capabilities = [
+  {
+    title: he ? 'אפליקציות מבוססות AI' : 'AI-native applications',
+    path: 'ai-engineering/#applications',
+    intro: he
+      ? 'אני בונה מוצרים שהופכים שיחה או מסמך לתוצר שאפשר לערוך, כמו אפיון ראשוני לפרויקט מתוך פנייה של לקוח.'
+      : 'I turn a conversation or document into something your team can edit, like a first project brief drawn from a customer inquiry.',
+  },
+  {
+    title: he ? 'סוכני AI עם הרשאות פעולה' : 'AI agents with tools',
+    path: 'ai-engineering/#agents',
+    intro: he
+      ? 'אני מחבר סוכנים למערכות שלכם ומגדיר אילו פעולות מותר להם לבצע לבד ומתי הם צריכים לבקש אישור.'
+      : 'I connect agents to your systems and define which actions they can take independently and which need your approval.',
+  },
+  {
+    title: he ? 'אוטומציה של תהליכים עסקיים' : 'Business automation',
+    path: 'services/automation/',
+    intro: he
+      ? 'אני מחבר בין הטפסים, מערכת הלקוחות ויומן הצוות כדי שכל פנייה תגיע לאדם הנכון עם הפרטים הדרושים.'
+      : 'I connect forms, sales records and calendars so each inquiry reaches the right person with the details they need.',
+  },
+  {
+    title: he ? 'פתרון בעיות שיבוץ ותכנון' : 'Planning & optimization',
+    path: 'ai-engineering/#optimization',
+    intro: he
+      ? 'אני משלב מודלים להבנת שפה עם אלגוריתמים לאופטימיזציה כדי למצוא שיבוץ שמתחשב בזמינות, בנסיעות ובזמני השירות.'
+      : 'I pair language models with optimization algorithms to find schedules that account for availability, travel and service windows.',
+  },
+  {
+    title: he ? 'מערכות ניהול ומוצרי SaaS' : 'Full-stack systems & SaaS',
+    path: 'services/custom-software/',
+    intro: he
+      ? 'אני מפתח את הממשק, השרת ובסיס הנתונים יחד, כולל הרשאות גישה ותהליכי עבודה שמתאימים לצוות שלכם.'
+      : 'I build the interface, backend and database together, with permissions and workflows that fit how your team works.',
+  },
+  {
+    title: he ? 'פיתוח גרסה ראשונה למוצר' : 'MVP development',
+    path: 'services/mvp-development/',
+    intro: he
+      ? 'נבחר פעולה אחת שממחישה את הערך של המוצר, נבנה אותה מקצה לקצה ונבדוק אותה עם המשתמשים הראשונים.'
+      : 'We choose one task that shows the value of your idea. I build it end to end so you can test it with your first users.',
+  },
+];
+const additionalServices = services.filter(
+  (item) => !capabilities.some(({ path }) => root + path === link(item)),
+);
 const steps = he
   ? [
       ['היכרות', 'נגדיר למי המוצר מיועד, מה הוא צריך לאפשר ואיך נבחן את ההצלחה של הגרסה הראשונה.'],
@@ -30,61 +78,71 @@ const steps = he
 <Site
   title={
     he
-      ? 'אלון ברנבוים | פיתוח תוכנה, אפליקציות ואתרים לעסקים וליזמים'
-      : 'Alon Barenboim — Full-Stack Developer & Product Engineer'
+      ? 'אלון ברנבוים | פיתוח מוצרי תוכנה, סוכני AI ואוטומציה לעסקים'
+      : 'Alon Barenboim — AI-Native Product Engineer'
   }
   description={
     he
-      ? 'אני אלון ברנבוים, מהנדס תוכנה עצמאי. אני מפתח מערכות ניהול, אתרים, אפליקציות ומוצרים לסטארטאפים בישראל. עובדים ישירות איתי מהרעיון הראשון ועד ההשקה.'
-      : 'I help founders and businesses design, build and launch custom web applications, mobile apps and business software.'
+      ? 'אני אלון ברנבוים, מהנדס תוכנה מישראל. אני מפתח אפליקציות מבוססות בינה מלאכותית, סוכני AI ואוטומציות לעסקים. במעבדה תוכלו לנסות שיבוץ טכנאים ואפיון פרויקט.'
+      : 'I build AI-native applications, agents and business automation for founders and teams. Try interactive demos for field service dispatch and project intake.'
   }
 >
   <div class="hero grid wrap">
     {he ? (
       <h1>
-        אני מפתח תוכנה
+        אני מפתח מערכות חכמות
         <br />
-        <em>שמתאימה לעסק שלך.</em>
+        <em>שמבצעות עבודה אמיתית.</em>
       </h1>
     ) : (
       <h1>
-        I build software
+        I build intelligent software
         <br />
-        for{' '}
-        <em>
-          your <span>business.</span>
-        </em>
+        <em>that gets work done.</em>
       </h1>
     )}
-    <div class="intro">
-      <p>
-        {he
-          ? 'אני אלון ברנבוים, מהנדס תוכנה עצמאי. אני מלווה עסקים ויזמים משלב הרעיון ועד להשקה, כולל אפיון, עיצוב ופיתוח.'
-          : 'I’m Alon, a full-stack engineer. I work directly with founders and teams, from the first sketch to launch.'}
-      </p>
+    <p class="intro">
+      {he
+        ? 'אני אלון ברנבוים, מהנדס תוכנה שמתמחה בפיתוח אפליקציות מבוססות בינה מלאכותית, סוכנים אוטונומיים ואוטומציה לעסקים. אני עוזר לחברות לפתור בעיות מורכבות באמצעות תוכנה.'
+        : 'I’m Alon, a full-stack software engineer specializing in AI-native applications, autonomous agents and business automation. I help companies turn complex problems into working software.'}
+    </p>
+    <div class="actions">
       <a class="cta" href="#contact">
         {he ? 'בואו נדבר על הפרויקט שלכם' : 'Start a project'} <ArrowUpRight aria-hidden="true" />
       </a>
+      <a class="underlined" href={root + 'lab/'}>
+        {he ? 'למעבדת AI' : 'Explore AI Lab'} <ArrowUpRight aria-hidden="true" />
+      </a>
     </div>
   </div>
+  <LabPreview he={he} />
   {projects.map((item) => (
     <Feature item={item} />
   ))}
   <section id="services" class="services wrap">
     <h2 data-reveal>{he ? 'מה אני מפתח' : 'What I build'}</h2>
     <ol>
-      {services.map((item, index) => (
+      {capabilities.map((item, index) => (
         <li class="grid" data-reveal>
           <span aria-hidden="true">0{index + 1}</span>
           <h3>
-            <a href={link(item)}>
-              {item.data.short} <ArrowUpRight aria-hidden="true" />
+            <a href={root + item.path}>
+              {item.title} <ArrowUpRight aria-hidden="true" />
             </a>
           </h3>
-          <p>{item.data.intro}</p>
+          <p>{item.intro}</p>
         </li>
       ))}
     </ol>
+    <div class="additional">
+      <h3>{he ? 'שירותי פיתוח נוספים' : 'More development services'}</h3>
+      {additionalServices.map((item) => (
+        <a class="underlined" href={link(item)}>
+          {item.data.short}
+          <ArrowUpRight aria-hidden="true" />
+        </a>
+      ))}
+    </div>
   </section>
   <section class="process">
     <div class="wrap">
@@ -120,7 +178,8 @@ const steps = he
         <>
           <p>אני אלון ברנבוים, מהנדס תוכנה עצמאי מישראל.</p>
           <p>
-            אני אוהב לקחת תהליך מסובך, להבין איפה הוא מקשה על מי שמשתמש בו ולבנות מוצר שאפשר לעבוד איתו בקלות.
+            אני אוהב להבין איך אנשים מקבלים החלטות בעבודה. כשאני בונה סוכן, אני מתחיל בשאלה מה הוא צריך לבדוק,
+            ומה חשוב שיישאר להחלטת הצוות.
           </p>
           <p>
             כשעובדים איתי, מי שמקשיב לכם בשיחת ההיכרות הוא גם מי שמתכנן את הממשק, כותב את הקוד ומלווה את
@@ -131,8 +190,8 @@ const steps = he
         <>
           <p>I’m Alon Barenboim, a full-stack software engineer based in Israel.</p>
           <p>
-            I enjoy taking complex ideas and turning them into simple, thoughtful products that people
-            actually use.
+            I like finding out how people make decisions at work. When I build an agent, I start by asking
+            what it needs to check and which decisions should stay with the team.
           </p>
           <p>
             When you work with me, you work directly with the person designing and building your product, from
@@ -140,6 +199,10 @@ const steps = he
           </p>
         </>
       )}
+      <a class="underlined" href="https://github.com/alonilk2/openapi-mcp-generator">
+        {he ? 'לכלי שפיתחתי להמרת מפרטי OpenAPI לכלי MCP' : 'Explore my OpenAPI to MCP generator'}
+        <ArrowUpRight aria-hidden="true" />
+      </a>
       <p class="tools">
         {he ? 'טכנולוגיות הפיתוח שלי כוללות ' : ''}
         <bdi dir="ltr">React · Next.js · TypeScript · Node.js · Python · .NET</bdi>
@@ -182,66 +245,66 @@ const steps = he
     scale: -1 1;
   }
   :global([dir='rtl']) .hero h1 {
-    font-size: min(7.1vw, 123px);
-    line-height: 1.12;
+    line-height: 1.08;
   }
   :global([dir='rtl']) .hero h1 em {
     font-size: 1.02em;
     line-height: 1.12;
   }
-  :global([dir='rtl']) .intro {
-    padding-inline-end: 0;
-    padding-inline-start: 4%;
-  }
-  :global([dir='rtl']) .intro .cta {
-    font-size: clamp(1rem, 1.46vw, 1.52rem);
-  }
-  @media (max-width: 820px) {
-    :global([dir='rtl']) .hero h1 {
-      font-size: 10.6vw;
-    }
-    :global([dir='rtl']) .intro {
-      padding-inline: 0;
-    }
-  }
-  @media (max-width: 520px) {
-    :global([dir='rtl']) .hero h1 {
-      font-size: 11.9vw;
-      line-height: 1.04;
-    }
-  }
-
   .hero {
-    padding-block: clamp(3.4rem, 5.1vw, 5.8rem) clamp(3.6rem, 5.65vw, 6.3rem);
+    padding-block: clamp(3rem, 4vw, 4.4rem);
     align-items: center;
+    row-gap: clamp(1.65rem, 2.5vw, 2.7rem);
   }
   h1 {
-    grid-column: span 8;
-    font-size: min(8.35vw, 145px);
-    letter-spacing: -0.069em;
+    grid-column: 1/-1;
+    font-size: min(7.4vw, 128px);
+    letter-spacing: -0.067em;
     word-spacing: 0.018em;
     line-height: 0.98;
     animation: arrive 0.32s ease-out;
   }
   h1 em {
-    font-size: 1.18em;
+    display: inline-block;
+    font-size: 1.22em;
     letter-spacing: -0.019em;
-    line-height: 0.85;
+    line-height: 0.99;
     white-space: nowrap;
     animation: arrive 0.42s ease-out;
   }
+  :global([dir='ltr']) .hero h1 em {
+    margin-block-start: 0.11em;
+  }
   .intro {
-    grid-column: span 4;
-    padding-left: 6%;
-    font-size: clamp(1.12rem, 1.85vw, 2rem);
-    font-weight: 600;
+    grid-column: span 7;
+    max-width: 61ch;
+    font-size: clamp(1.12rem, 1.55vw, 1.65rem);
+    font-weight: 550;
     letter-spacing: -0.034em;
-    line-height: 1.26;
+    line-height: 1.42;
     text-wrap: pretty;
   }
-  .intro p {
-    max-width: 25ch;
-    margin-bottom: 1.05em;
+  .actions {
+    grid-column: span 5;
+    display: flex;
+    gap: 1.1em;
+    justify-content: end;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: clamp(1.06rem, 1.35vw, 1.5rem);
+    font-weight: 650;
+  }
+  .actions .cta {
+    font-size: inherit;
+  }
+  .actions .underlined:hover,
+  #about .underlined:hover {
+    color: var(--blue);
+  }
+  #about .underlined {
+    font-size: var(--copy);
+    font-weight: 700;
+    margin-block: 1.5em;
   }
   ol {
     list-style: none;
@@ -284,7 +347,7 @@ const steps = he
   .services li:hover {
     border-top-color: var(--blue);
   }
-  .services h3 {
+  .services li h3 {
     grid-column: span 6;
     max-width: 20ch;
     font-weight: 700;
@@ -295,6 +358,26 @@ const steps = he
   }
   .services p {
     grid-column: span 5;
+  }
+  .additional {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .additional h3 {
+    font-size: clamp(1.3rem, 1.85vw, 2rem);
+    margin-inline-end: auto;
+  }
+  .additional a {
+    color: var(--blue);
+    font-size: var(--copy);
+    font-weight: 650;
+    text-underline-offset: 0.26em;
+  }
+  .additional a:hover {
+    color: var(--ink);
   }
   .process {
     background: #e8eafb;
@@ -354,7 +437,8 @@ const steps = he
     }
     h1,
     .intro,
-    .services h3,
+    .actions,
+    .services li h3,
     .services p,
     .process li,
     #about h2,
@@ -362,18 +446,22 @@ const steps = he
       grid-column: 1/-1;
     }
     h1 {
-      font-size: 11.8vw;
+      font-size: 7.45vw;
       line-height: 1;
     }
     .intro {
-      padding: 0;
-      font-size: clamp(1.2rem, 4.9vw, 1.65rem);
+      font-size: clamp(1.12rem, 3.2vw, 1.35rem);
     }
-    .intro p {
-      max-width: 33ch;
+    .actions {
+      justify-content: start;
+      gap: 1.3rem;
     }
-    .intro .cta {
-      max-width: 26rem;
+    .actions .cta {
+      width: auto;
+    }
+    .additional {
+      align-items: start;
+      flex-direction: column;
     }
     .services li,
     .process li {
@@ -398,14 +486,23 @@ const steps = he
   }
   @media (max-width: 520px) {
     h1 {
-      font-size: 12.48vw;
-    }
-    h1 span {
-      display: block;
+      font-size: 11.6vw;
+      text-wrap: balance;
     }
     h1 em {
       white-space: normal;
-      font-size: 1.19em;
+      font-size: 1.18em;
+      text-wrap: balance;
+    }
+    :global([dir='rtl']) .hero h1 {
+      font-size: 11vw;
+    }
+    .actions {
+      justify-content: center;
+      font-size: 1.08rem;
+    }
+    .actions .cta {
+      width: 100%;
     }
   }
 </style>

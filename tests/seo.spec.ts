@@ -31,7 +31,15 @@ test('sitemap pages have unique metadata, translated counterparts and working in
   });
   expect(new Set(paths).size).toBe(paths.length);
   for (const prefix of ['', '/he']) {
-    for (const route of ['/', '/insights/', '/tools/', '/work/mavlayev-academy/']) {
+    for (const route of [
+      '/',
+      '/ai-engineering/',
+      '/lab/',
+      '/lab/intake/',
+      '/insights/',
+      '/tools/',
+      '/work/mavlayev-academy/',
+    ]) {
       expect(paths).toContain(prefix + route);
     }
     // Keep coverage as new services, guides and tools are added.
@@ -111,7 +119,9 @@ test('sitemap pages have unique metadata, translated counterparts and working in
     expect([header.readUInt32BE(16), header.readUInt32BE(20)]).toEqual([1200, 630]);
     expect(info.schema).toEqual(expect.arrayContaining(['Person', 'WebSite']));
     if (englishPath !== '/') expect(info.schema).toContain('BreadcrumbList');
-    if (englishPath.startsWith('/services/')) expect(info.schema).toContain('Service');
+    if (englishPath.startsWith('/services/') || englishPath === '/ai-engineering/') {
+      expect(info.schema).toContain('Service');
+    }
     if (/^\/insights\/.+/.test(englishPath)) expect(info.schema).toContain('Article');
     if (englishPath.startsWith('/work/')) expect(info.schema).toContain('CreativeWork');
     const description = info.descriptions[0];
@@ -138,7 +148,7 @@ test('sitemap pages have unique metadata, translated counterparts and working in
   }
 });
 
-for (const path of ['/he/', '/he/services/custom-software/']) {
+for (const path of ['/he/', '/he/ai-engineering/', '/he/services/custom-software/']) {
   test('mobile Hebrew content is readable and accessible on ' + path, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -169,6 +179,11 @@ test('language toggle follows the page and section, and works without JavaScript
   await toggle.click();
   await expect(page).toHaveURL(/\/he\/#services$/);
   await expect(page.locator('#services')).toBeInViewport();
+  await page.goto('/ai-engineering/#agents');
+  await expect(toggle).toHaveAttribute('href', '/he/ai-engineering/#agents');
+  await toggle.click();
+  await expect(page).toHaveURL(/\/he\/ai-engineering\/#agents$/);
+  await expect(page.locator('#agents')).toBeInViewport();
   await page.goto('/he/tools/project-estimator/');
   await toggle.click();
   await expect(page).toHaveURL(/\.com\/tools\/project-estimator\/$|:\d+\/tools\/project-estimator\/$/);

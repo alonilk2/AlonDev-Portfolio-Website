@@ -22,7 +22,11 @@ const home = he ? '/he/' : '/';
     {he ? 'תפריט' : 'Menu'}
     <span></span>
   </button>
-  <nav id="navigation" aria-label="Main">
+  <nav id="navigation" aria-label={he ? 'ניווט ראשי' : 'Main'}>
+    <a class="lab-link" href={home + 'lab/'}>
+      {he ? 'מעבדת AI' : 'AI Lab'}
+    </a>
+    <a href={home + 'ai-engineering/'}>{he ? 'פיתוח מערכות AI' : 'AI engineering'}</a>
     <a href={home + '#work'}>{he ? 'עבודות' : 'Work'}</a>
     <a href={home + '#services'}>{he ? 'שירותים' : 'Services'}</a>
     <a href={home + 'insights/'}>{he ? 'מדריכים' : 'Guides'}</a>
@@ -38,8 +42,20 @@ const home = he ? '/he/' : '/';
   const target = language.pathname;
   const syncSection = () => {
     const hash = location.hash;
-    language.href =
-      target + (['#contact', '#about', '#work', '#services', '#main', '#top'].includes(hash) ? hash : '');
+    const sections = [
+      '#contact',
+      '#about',
+      '#work',
+      '#services',
+      '#main',
+      '#top',
+      '#demos',
+      '#agents',
+      '#applications',
+      '#optimization',
+      '#integrations',
+    ];
+    language.href = target + (sections.includes(hash) ? hash : '');
   };
   syncSection();
   window.addEventListener('hashchange', syncSection);
@@ -88,16 +104,21 @@ const home = he ? '/he/' : '/';
     height: auto;
   }
   nav {
-    gap: clamp(1rem, 2.2vw, 2.4rem);
+    gap: clamp(0.95rem, 1.7vw, 1.85rem);
     font-weight: 600;
-    font-size: clamp(1.05rem, 1.47vw, 1.6rem);
+    font-size: clamp(1rem, 1.29vw, 1.4rem);
     letter-spacing: -0.045em;
     margin-inline-start: auto;
-    margin-inline-end: clamp(1.5rem, 3.2vw, 4rem);
+    margin-inline-end: clamp(1.4rem, 2.5vw, 2.7rem);
   }
   nav a {
     position: relative;
     padding-block: 0.4em;
+    white-space: nowrap;
+  }
+  .lab-link {
+    color: var(--blue);
+    font-weight: 800;
   }
   nav a:not(.underlined)::after {
     position: absolute;
@@ -139,7 +160,7 @@ const home = he ? '/he/' : '/';
     font-family: Heebo, sans-serif;
     letter-spacing: 0;
   }
-  @media (max-width: 930px) {
+  @media (max-width: 1080px) {
     nav {
       order: 3;
       margin-inline: 0;

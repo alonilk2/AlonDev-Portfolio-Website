@@ -2,6 +2,12 @@ node_modules/
 dist/
 .astro/
 .scratch/
+.venv/
+.models/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
 coverage/
 playwright-report/
 test-results/

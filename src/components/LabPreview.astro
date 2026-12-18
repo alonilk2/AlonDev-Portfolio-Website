@@ -1,0 +1,348 @@
+---
+import { ArrowUpRight, ArrowRight } from '@lucide/astro';
+import { rootFor } from '../lib/catalog';
+
+interface Props {
+  he: boolean;
+}
+const { he } = Astro.props;
+const root = rootFor(he);
+---
+
+<section class="wrap" id="demos" aria-labelledby="lab-title">
+  <a href={root + 'lab/'} class="demo">
+    <div class="text">
+      <p class="eyebrow">
+        {he ? 'מעבדת AI' : 'AI Lab'} <span>/</span>
+        {he ? 'הדגמה בנתוני דוגמה' : 'Demo with sample data'}
+      </p>
+      <h2 id="lab-title">
+        {he && <span>מערכת </span>}
+        <bdi dir="ltr" lang="en">
+          Orchestra <em>AI</em>
+        </bdi>
+      </h2>
+      <p class="story">
+        {he
+          ? 'שמונה טכנאים, 24 קריאות שירות ונועה הודיעה שהיא חולה. מי יגיע לשלושת הלקוחות שלה? השוו מסלולים, עלויות ושינויים בלוח הזמנים.'
+          : 'Eight technicians, 24 service calls. Noa calls in sick. Who can cover her three visits? Compare routes, costs and changes to the schedule.'}
+      </p>
+      <span class="cta">
+        {he ? 'להתנסות במעבדה' : 'Try the dispatch demo'} <ArrowUpRight aria-hidden="true" />
+      </span>
+    </div>
+    <div class="map" aria-hidden="true">
+      <svg viewBox="0 0 704 432" fill="none">
+        <defs>
+          <pattern
+            id="streets"
+            width="130"
+            height="111"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(-23)"
+          >
+            <path
+              d="M0 0H130V111H0Z M0 36H130M0 74H130M42 0V74M87 36V111"
+              stroke="#cbd2ff"
+              stroke-opacity=".2"
+              stroke-width="1.5"
+            />
+            <path d="M7 9H33V27H7ZM53 46H76V63H53ZM8 85H77V101H8Z" fill="#cbd2ff" fill-opacity=".06" />
+          </pattern>
+          <pattern
+            id="water"
+            width="12"
+            height="12"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(30)"
+          >
+            <path d="M0 0V12" stroke="#8a9bff" stroke-opacity=".3" stroke-width="2" />
+          </pattern>
+        </defs>
+        <rect width="704" height="432" fill="url(#streets)" />
+        <path
+          d="M0 -6H526Q506 30 499 75C484 144 440 175 370 162L260 142L257 120L202 115L151 79L108 90L85 148Q73 208 118 303L134 438H0Z"
+          fill="#192ed9"
+          stroke="#8396ff"
+          stroke-width="2"
+        />
+        <path
+          d="M0 0H509Q491 30 481 75C469 129 432 157 370 144L277 126L274 103L208 97L155 61L92 75L66 145Q55 208 100 307L116 432H0Z"
+          fill="url(#water)"
+        />
+        <g stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M173 462L166 344Q166 315 140 291L110 201L128 142L165 119L244 175L374 197Q441 207 495 163L708 20M325 499L334 380L294 328L251 293L210 192M191 118L256 221L373 243L560 245L741 370M554 -26L525 97L580 206L708 228"
+            stroke="#a9b6ff"
+            opacity=".5"
+            stroke-width="3"
+          />
+          <path
+            d="M138 182L177 154L222 184L264 263L327 237L391 250L488 212L553 250L643 211"
+            stroke="#1221ab"
+            stroke-width="12"
+          />
+          <path
+            d="M138 182L177 154L222 184L264 263L327 237L391 250L488 212L553 250L643 211"
+            stroke="white"
+            stroke-width="6"
+          />
+          <path
+            d="M214 368L264 341V263L330 299H399L433 354L555 332L590 376"
+            stroke="#142bab"
+            stroke-width="10"
+          />
+          <path
+            d="M214 368L264 341V263L330 299H399L433 354L555 332L590 376"
+            stroke="#b5c0ff"
+            stroke-width="5"
+          />
+          <path d="M399 299L488 212L553 130L595 102L624 47" stroke="#1221ab" stroke-width="12" />
+          <path d="M399 299L488 212L553 130L595 102L624 47" stroke="#d8ff74" stroke-width="6" />
+          <path
+            class="route"
+            d="M399 299L488 212L553 130L595 102L624 47"
+            stroke="#172dc8"
+            stroke-dasharray="1 14"
+            stroke-width="3"
+          />
+        </g>
+        {[
+          [138, 182],
+          [222, 184],
+          [264, 263],
+          [391, 250],
+          [553, 250],
+          [643, 211],
+          [624, 47],
+          [553, 130],
+          [399, 299],
+          [433, 354],
+          [590, 376],
+          [214, 368],
+        ].map(([x, y]) => (
+          <circle cx={x} cy={y} r="8" fill="#182bc5" stroke="#fff" stroke-width="4" />
+        ))}
+        <circle cx="488" cy="212" r="35" fill="#d8ff74" opacity=".22" />
+        <circle cx="488" cy="212" r="19" fill="#142bbb" stroke="#d8ff74" stroke-width="5" />
+        <path d="M478 213L498 202L492 223L488 215Z" fill="#d8ff74" />
+      </svg>
+      <span class="place">{he ? 'מפרץ חיפה' : 'Haifa Bay'}</span>
+      <span class="note">{he ? 'מסלול מוצע' : 'Proposed route'}</span>
+    </div>
+  </a>
+  <div class="more">
+    <a href={root + 'lab/intake/'}>
+      {he ? 'הדגמה נוספת · מפנייה ראשונית לאפיון פרויקט' : 'Another demo · From inquiry to project brief'}
+      <ArrowUpRight aria-hidden="true" />
+    </a>
+    <a href={root + 'ai-engineering/'}>
+      {he ? 'איך אני מפתח מערכות AI' : 'How I build AI systems'}
+      <ArrowRight aria-hidden="true" />
+    </a>
+  </div>
+</section>
+
+<style>
+  .demo {
+    background: var(--blue);
+    color: white;
+    display: grid;
+    grid-template-columns: 1fr 1.17fr;
+    align-items: center;
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .text {
+    padding: clamp(2rem, 3.35vw, 3.75rem);
+    padding-inline-end: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .eyebrow {
+    font-size: clamp(0.94rem, 1.12vw, 1.2rem);
+    font-weight: 650;
+    display: flex;
+    align-items: baseline;
+    gap: 0.68em;
+    line-height: 1.25;
+  }
+  .eyebrow span {
+    color: #b7c4ff;
+  }
+  h2 {
+    font-size: clamp(2.8rem, 6.2vw, 6.9rem);
+    margin-block: 0.44em 0.24em;
+    line-height: 1.05;
+  }
+  h2 bdi {
+    font-family: Manrope, sans-serif;
+    white-space: nowrap;
+    letter-spacing: -0.055em;
+  }
+  h2 span {
+    font-size: 0.57em;
+    font-weight: 600;
+  }
+  h2 em {
+    color: #fff;
+    font-size: 1.12em;
+    margin-inline-start: 0.08em;
+  }
+  :global([dir='rtl']) h2 {
+    font-size: min(5.25vw, 5.75rem);
+  }
+  :global([dir='rtl']) h2 em {
+    font: inherit;
+  }
+  .story {
+    font-size: clamp(1.08rem, 1.55vw, 1.66rem);
+    line-height: 1.45;
+    max-width: 37ch;
+    text-wrap: pretty;
+  }
+  .cta {
+    margin-top: 1.6em;
+    font-size: clamp(1.05rem, 1.38vw, 1.48rem);
+    color: var(--blue);
+    background: var(--paper);
+  }
+  .demo:hover .cta {
+    background: #e5e9ff;
+  }
+  .map {
+    direction: ltr;
+    display: grid;
+    position: relative;
+    align-self: stretch;
+    font-size: clamp(0.9rem, 1.2vw, 1.4rem);
+    mask-image: linear-gradient(90deg, transparent, black 19%);
+  }
+  :global([dir='rtl']) .map {
+    mask-image: linear-gradient(270deg, transparent, black 12%);
+  }
+  .map svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    transition: transform 0.5s ease;
+  }
+  .map span {
+    position: absolute;
+    line-height: 1.2;
+  }
+  .place {
+    top: 12%;
+    left: 38%;
+    font-weight: 650;
+  }
+  .note {
+    top: 51%;
+    inset-inline-start: 69.3%;
+    translate: -50% 1.55em;
+    padding: 0.55em 0.88em;
+    background: #d8ff74;
+    border-radius: 3px;
+    color: #142269;
+    font-weight: 750;
+    white-space: nowrap;
+    box-shadow: 0 3px 12px #1221ab44;
+  }
+  .more {
+    margin-block: 1.15rem clamp(3rem, 5vw, 5.4rem);
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: clamp(1.05rem, 1.3vw, 1.38rem);
+    line-height: 1.3;
+    font-weight: 650;
+  }
+  .more a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .more svg {
+    color: var(--blue);
+    width: 1.1em;
+    height: 1.1em;
+    flex: none;
+  }
+  :global([dir='rtl']) .more svg {
+    scale: -1 1;
+  }
+  @media (hover: hover) {
+    .demo:hover .map svg {
+      transform: scale(1.035);
+      transform-origin: 69.3% 49.1%;
+    }
+    .demo:hover .route {
+      animation: reroute 1s linear 2;
+    }
+  }
+  @keyframes reroute {
+    to {
+      stroke-dashoffset: -30;
+    }
+  }
+  @media (min-width: 821px) and (max-width: 1060px) {
+    .map {
+      align-self: center;
+      aspect-ratio: 704/432;
+      mask-image:
+        linear-gradient(transparent, black 12% 88%, transparent),
+        linear-gradient(90deg, transparent, black 12% 88%, transparent);
+      mask-composite: intersect;
+    }
+    :global([dir='rtl']) .map {
+      mask-image:
+        linear-gradient(transparent, black 12% 88%, transparent),
+        linear-gradient(90deg, transparent, black 12% 88%, transparent);
+    }
+  }
+  @media (max-width: 820px) {
+    .demo {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .text {
+      padding: clamp(1.25rem, 5vw, 2.5rem);
+    }
+    h2 {
+      font-size: min(10.7vw, 4.8rem);
+    }
+    :global([dir='rtl']) h2 {
+      font-size: min(9.2vw, 4.1rem);
+    }
+    .eyebrow {
+      flex-wrap: wrap;
+      gap: 0.3em 0.55em;
+    }
+    .cta {
+      max-width: 22rem;
+      margin-top: 1.25em;
+    }
+    .story {
+      max-width: 46ch;
+    }
+    .map,
+    :global([dir='rtl']) .map {
+      aspect-ratio: 704/432;
+      mask-image: none;
+    }
+    .place {
+      left: 31%;
+    }
+    .more {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+</style>

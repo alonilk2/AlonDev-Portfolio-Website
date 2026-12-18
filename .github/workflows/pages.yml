@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [master]
   push:
-    branches: [master, redesign/alondev-v2, feature/organic-he-en]
+    branches: [master, redesign/alondev-v2, feature/organic-he-en, feature/orchestra-ai-lab]
   workflow_dispatch:
 
 permissions:
@@ -22,10 +22,24 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: orchestra/requirements.txt
+      - run: python -m pip install -r orchestra/requirements.txt
+      - run: python -m pytest orchestra -q
       - run: npm run check
       - run: npm run build
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm test
+      - name: Exercise live scheduling and human approval with synthetic records
+        run: |
+          python -m uvicorn orchestra.api:app --host 127.0.0.1 --port 8771 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8771/api/lab >/dev/null
+          BASE_URL=http://127.0.0.1:8771 LAB_LIVE=1 npx playwright test tests/orchestra.spec.ts
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: github.ref == 'refs/heads/master'
         with:

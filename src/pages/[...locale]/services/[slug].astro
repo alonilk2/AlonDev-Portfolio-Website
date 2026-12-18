@@ -22,6 +22,33 @@ const related = guides.filter((i) => i.data.service === service);
 const tool = toolFor(he, service);
 const label = he ? 'שירותים' : 'Services';
 const questions = he ? 'שאלות נפוצות' : 'Frequently asked questions';
+const aiExamples: Record<string, [string, string]> = {
+  'app-development': [
+    he ? 'דוגמה למוצר שמכין אפיון מתוך שיחה' : 'From customer conversation to project brief',
+    'ai-engineering/#applications',
+  ],
+  'web-development': [
+    he ? 'איך הופכים פנייה מהאתר לתוכנית עבודה' : 'Turning a website inquiry into a project plan',
+    'lab/intake/',
+  ],
+  'custom-software': [
+    he ? 'מערכת לשיבוץ טכנאים בזמן תקלה' : 'Replanning field service routes after a breakdown',
+    'lab/',
+  ],
+  automation: [
+    he ? 'מתי סוכן מבקש אישור לביצוע פעולה' : 'When an AI agent should ask for approval',
+    'ai-engineering/#agents',
+  ],
+  'saas-development': [
+    he ? 'חיבור סוכני AI לממשקים קיימים' : 'Connecting an agent to an existing API',
+    'ai-engineering/#integrations',
+  ],
+  'mvp-development': [
+    he ? 'הדגמה של אפיון ראשוני עם אבני דרך' : 'Try a project brief with milestones',
+    'lab/intake/',
+  ],
+};
+const example = aiExamples[service];
 ---
 
 <Site
@@ -64,6 +91,7 @@ const questions = he ? 'שאלות נפוצות' : 'Frequently asked questions';
       title={he ? 'כלים ומדריכים בנושא' : 'Tools and further reading'}
       links={[
         { label: tool.title, url: root + 'tools/' + tool.slug + '/' },
+        ...(example ? [{ label: example[0], url: root + example[1] }] : []),
         ...related.map((g) => ({ label: g.data.title, url: link(g) })),
       ]}
     />

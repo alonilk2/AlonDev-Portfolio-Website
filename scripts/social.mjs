@@ -39,7 +39,9 @@ const styles = `
   :lang(he) footer svg{transform:scaleX(-1)}
 `;
 const labels = {
-  home: ['Full-stack software engineer', 'מהנדס תוכנה ומפתח מוצרים'],
+  home: ['AI-native product engineer', 'פיתוח מוצרי תוכנה מבוססי AI'],
+  'ai-engineering': ['AI engineering', 'פיתוח מערכות AI'],
+  lab: ['Interactive AI Lab', 'מעבדת בינה מלאכותית'],
   work: ['Selected work', 'פרויקט לקוח'],
   services: ['Development services', 'שירותי פיתוח'],
   insights: ['Guides for founders and teams', 'מדריכים ליזמים ולעסקים'],
@@ -83,6 +85,20 @@ function motif(section, slug) {
     ),
   };
   const art = {
+    'ai-engineering': repeat(
+      11,
+      (i) =>
+        `<rect x="102" y="41" width="156" height="278" rx="78" transform="rotate(${i * 16.36} 180 180)" fill="none" stroke="currentColor" stroke-width="6"/>`,
+    ),
+    lab:
+      slug === 'lab/intake'
+        ? repeat(
+            5,
+            (i) =>
+              `<g transform="rotate(${i * 12 - 24} 178 256)"><rect x="85" y="42" width="190" height="254" rx="14" ${outline}/><path d="M120 100h62m-62 46h120m-120 32h120m-120 32h84" stroke="currentColor" stroke-width="8"/></g>`,
+          )
+        : `<path d="M42 256 H118 Q180 256 180 194 V154 Q180 92 242 92 H318 M42 92 H90 Q126 92 144 124 L216 248 Q234 280 270 280 H318" fill="none" stroke="currentColor" stroke-width="12"/>
+          <circle cx="42" cy="92" r="23"/><circle cx="42" cy="256" r="23"/><circle cx="318" cy="280" r="23"/><circle cx="318" cy="92" r="23"/><circle cx="180" cy="186" r="34" fill="var(--paper)" stroke="currentColor" stroke-width="11"/>`,
     home: repeat(
       12,
       (i) =>

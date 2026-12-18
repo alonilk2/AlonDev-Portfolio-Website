@@ -21,9 +21,13 @@ const address = 'alonbarenboim@gmail.com';
         <em>{he ? 'לפרויקט?' : 'in mind?'}</em>
       </h2>
       <p class="intro">
-        {he
-          ? 'ספרו לי מה תרצו לבנות ולמי זה יעזור. אשמח לשמוע גם אם הרעיון עדיין בתחילת הדרך.'
-          : 'Tell me a little about what you’re building. I’d love to hear about it.'}
+        {service === 'ai-engineering'
+          ? he
+            ? 'ספרו לי על משימה אחת שחוזרת אצלכם בעבודה. מה הצוות בודק לפני שהוא מחליט, ואיזו פעולה דורשת אישור?'
+            : 'Tell me about a task your team handles often. What do they check before making a decision? Which step needs approval?'
+          : he
+            ? 'ספרו לי מה תרצו לבנות ולמי זה יעזור. אשמח לשמוע גם אם הרעיון עדיין בתחילת הדרך.'
+            : 'Tell me a little about what you’re building. I’d love to hear about it.'}
       </p>
       <div class="email-line">
         {he && <span>דוא״ל</span>}

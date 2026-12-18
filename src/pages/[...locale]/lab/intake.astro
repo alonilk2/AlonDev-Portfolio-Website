@@ -1,0 +1,311 @@
+---
+import {
+  ArrowUpRight,
+  ArrowDown,
+  FilePenLine,
+  ListChecks,
+  Clock,
+  Copy,
+  Download,
+  RotateCcw,
+} from '@lucide/astro';
+import Site from '../../../layouts/Site.astro';
+import Contact from '../../../components/Contact.astro';
+import { locales, rootFor } from '../../../lib/catalog';
+import '../../../lab/intake.css';
+export function getStaticPaths() {
+  return locales();
+}
+const he = Astro.params.locale === 'he';
+const root = rootFor(he);
+const title = he ? 'אפיון פרויקט בעזרת בינה מלאכותית' : 'AI project brief builder';
+const example = he
+  ? 'אני מנהלת סטודיו לכושר עם שישה מאמנים. אני צריכה אפליקציה שתאפשר ללקוחות להזמין שיעורים, להירשם לרשימת המתנה ולשלם דמי מנוי חודשיים. המאמנים צריכים לראות את לוח השיעורים ולסמן נוכחות.'
+  : 'I run a fitness studio with six trainers. I need an app where clients can book classes, join a waitlist and pay monthly. Trainers need to see their schedule and mark attendance.';
+const sections = [
+  ['mvp', he ? 'הגרסה הראשונה' : 'First release'],
+  ['future', he ? 'להמשך הדרך' : 'Future scope'],
+  ['architecture', he ? 'מבנה המערכת' : 'Architecture'],
+  ['timeline', he ? 'אבני דרך' : 'Milestones'],
+  ['risks', he ? 'סיכונים והנחות' : 'Risks and assumptions'],
+  ['agenda', he ? 'סדר יום לפגישה' : 'Meeting agenda'],
+];
+---
+
+<Site
+  title={title + (he ? ' עם LeadPilot | אלון ברנבוים' : ' — LeadPilot | Alon Barenboim')}
+  name={title}
+  kind="WebApplication"
+  section={{ label: he ? 'מעבדת AI' : 'AI Lab', path: root + 'lab/' }}
+  description={
+    he
+      ? 'התנסו בהפיכת פנייה קצרה לאפיון מוצר, שאלות המשך, אבני דרך ואומדן שעות ועלות. אפשר להוריד את הטיוטה ולעבור עליה לפני השיתוף.'
+      : 'Turn a project inquiry into a draft scope, follow-up questions, milestones and an effort estimate. Review the result and download it as Markdown.'
+  }
+>
+  <div class="wrap" id="intake">
+    <nav aria-label={he ? 'נתיב ניווט' : 'Breadcrumb'}>
+      <a href={root}>{he ? 'בית' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <a href={root + 'lab/'}>{he ? 'מעבדת AI' : 'AI Lab'}</a>
+    </nav>
+    <div class="lp-intro">
+      <div>
+        <h1>
+          {he && 'כלי '}
+          <bdi dir="ltr" lang="en">
+            Lead<em>Pilot</em>
+          </bdi>
+        </h1>
+        <p>
+          {he
+            ? 'מפנייה ראשונית לאפיון מוצר, שאלות המשך ואומדן פיתוח.'
+            : 'Turn a first inquiry into a project brief, follow‑up questions and an effort estimate.'}
+        </p>
+      </div>
+      <svg viewBox="0 0 360 360" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="8">
+        {Array.from({ length: 5 }, (_, i) => (
+          <g transform={'rotate(' + (i * 12 - 24) + ' 178 256)'}>
+            <rect x="85" y="42" width="190" height="254" rx="14" fill="var(--paper)" />
+            <path d="M120 100h62m-62 46h120m-120 32h120m-120 32h84" />
+          </g>
+        ))}
+      </svg>
+    </div>
+    <noscript>
+      {he
+        ? 'כדי לנסות את הכלי יש להפעיל JavaScript. אפשר גם לפנות אליי בדוא״ל בתחתית העמוד.'
+        : 'Enable JavaScript to try this tool, or reach me by email at the bottom of the page.'}
+    </noscript>
+    <div class="lp-input">
+      <form id="intake-form" autocomplete="off">
+        <div class="lp-head">
+          <label id="lp-prompt" for="lp-request">
+            {he ? 'תיאור הפרויקט' : 'Project inquiry'}
+          </label>
+          <button type="button" id="lp-example" hidden>
+            {he ? 'לטעינת דוגמה' : 'Use an example'}
+          </button>
+        </div>
+        <textarea
+          id="lp-request"
+          rows="6"
+          minlength="15"
+          maxlength="2500"
+          dir="auto"
+          required
+          readonly
+          aria-describedby="lp-hint"
+          data-example={example}
+        >{example}</textarea>
+        <p id="lp-hint">{he ? 'דוגמה לפנייה של סטודיו לכושר' : 'Sample inquiry from a fitness studio'}</p>
+        <div class="lp-row">
+          <label for="lp-rate">{he ? 'תעריף שעתי לדוגמה בשקלים' : 'Sample hourly rate in ILS'}</label>
+          <input
+            id="lp-rate"
+            type="number"
+            dir="ltr"
+            inputmode="numeric"
+            min="1"
+            max="10000"
+            step="1"
+            value="250"
+            required
+            readonly
+          />
+        </div>
+        <div class="lp-row">
+          <button class="cta" type="submit" id="lp-generate" disabled>
+            <span>{he ? 'הכנת אפיון' : 'Generate brief'}</span>
+            <ArrowDown aria-hidden="true" />
+          </button>
+          <button id="lp-reset" type="button" disabled>
+            <RotateCcw size={18} aria-hidden="true" />
+            {he ? 'איפוס' : 'Reset'}
+          </button>
+        </div>
+        <p id="lp-status" role="status"></p>
+      </form>
+      <aside aria-labelledby="lp-mode">
+        <h2 id="lp-mode" aria-live="polite">
+          {he ? 'בדיקת זמינות המודל…' : 'Checking model availability…'}
+        </h2>
+        <p id="lp-disclosure"></p>
+        <button id="lp-retry" hidden>
+          {he ? 'בדיקה חוזרת' : 'Check again'}
+        </button>
+        <ul>
+          <li>
+            <FilePenLine aria-hidden="true" />
+            {he ? 'הגדרת מטרות וקהל יעד' : 'Goals and intended users'}
+          </li>
+          <li>
+            <Clock aria-hidden="true" />
+            {he ? 'פירוט שעות, עלויות וזמנים' : 'Hours, budget and timeline'}
+          </li>
+          <li>
+            <ListChecks aria-hidden="true" />
+            {he ? 'טיוטת מענה ומשימת המשך' : 'A draft reply and follow-up task'}
+          </li>
+        </ul>
+      </aside>
+    </div>
+    <div id="lp-output" hidden>
+      <div class="lp-head">
+        <h2 tabindex="-1" id="lp-title">
+          {he ? 'טיוטת האפיון' : 'Draft brief'}
+        </h2>
+        <div class="lp-row">
+          <button id="lp-copy">
+            <Copy size={19} aria-hidden="true" />
+            {he ? 'העתקה' : 'Copy brief'}
+          </button>
+          <button id="lp-download">
+            <Download size={19} aria-hidden="true" />
+            {he ? 'הורדת מסמך Markdown' : 'Download Markdown'}
+          </button>
+        </div>
+      </div>
+      <p role="status" id="lp-feedback"></p>
+      <p id="lp-meta"></p>
+      <section class="lp-columns">
+        <div>
+          <h3>{he ? 'המטרה' : 'Goal'}</h3>
+          <p id="lp-goal" dir="auto"></p>
+        </div>
+        <div>
+          <h3>{he ? 'קהל היעד' : 'Audience'}</h3>
+          <p id="lp-audience" dir="auto"></p>
+        </div>
+      </section>
+      <section id="lp-followup">
+        <h3>{he ? 'שאלות להבהרה' : 'Follow-up questions'}</h3>
+        <form id="lp-refine" autocomplete="off" hidden>
+          <p>
+            {he
+              ? 'אפשר לענות גם על שאלה אחת ולעדכן את האפיון. התשובות יועברו למודל המקומי.'
+              : 'Answer any question to refine the brief. Your answers will go to the local model.'}
+          </p>
+          <div id="lp-answers"></div>
+          <button type="submit" class="cta">
+            {he ? 'עדכון האפיון' : 'Refine brief'}
+          </button>
+          <p role="status" id="lp-refine-status"></p>
+        </form>
+        <ul id="lp-questions"></ul>
+      </section>
+      <section id="lp-estimate">
+        <h3>{he ? 'אומדן פיתוח' : 'Development estimate'}</h3>
+        <dl>
+          <div>
+            <dt>{he ? 'שעות עבודה' : 'Hours'}</dt>
+            <dd id="lp-hours" dir="ltr"></dd>
+          </div>
+          <div>
+            <dt>{he ? 'עלות משוערת' : 'Estimated cost'}</dt>
+            <dd id="lp-cost" dir="ltr"></dd>
+          </div>
+          <div>
+            <dt>{he ? 'שבועות עבודה' : 'Weeks'}</dt>
+            <dd id="lp-weeks" dir="ltr"></dd>
+          </div>
+        </dl>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{he ? 'רכיב' : 'Component'}</th>
+              <th scope="col">{he ? 'טווח שעות' : 'Hours'}</th>
+            </tr>
+          </thead>
+          <tbody id="lp-lines"></tbody>
+        </table>
+        <p id="lp-note"></p>
+      </section>
+      <section class="lp-columns">
+        {sections.map(([slug, name]) => (
+          <div>
+            <h3>{name}</h3>
+            <ul id={'lp-' + slug}></ul>
+          </div>
+        ))}
+      </section>
+      <section class="lp-columns">
+        <div>
+          <h3>{he ? 'טיוטת מענה ללקוח' : 'Draft client reply'}</h3>
+          <p id="lp-reply" dir="auto"></p>
+        </div>
+        <div id="lp-record">
+          <h3>{he ? 'כרטיס פנייה מקומי' : 'Local lead record'}</h3>
+          <p>{he ? 'מזהה לדוגמה' : 'Sample ID'} <bdi id="lp-reference" dir="ltr"></bdi></p>
+          <p class="lp-caption">{he ? 'הכרטיס קיים רק בעמוד הזה ונמחק באיפוס או ברענון.' : 'This record stays on this page until reset or reload.'}</p>
+          <div class="lp-row">
+            <label for="lp-stage">{he ? 'שלב הטיפול' : 'Pipeline stage'}</label>
+            <select id="lp-stage" autocomplete="off">
+              <option value="new">{he ? 'פנייה חדשה' : 'New inquiry'}</option>
+              <option value="discovery">{he ? 'בירור צרכים' : 'Discovery'}</option>
+              <option value="review">{he ? 'בחינת ההצעה' : 'Proposal review'}</option>
+              <option value="hold">{he ? 'בהמתנה' : 'On hold'}</option>
+            </select>
+          </div>
+          <h4>{he ? 'מטרת הפרויקט' : 'Project goal'}</h4>
+          <p id="lp-record-goal" dir="auto"></p>
+          <h4>{he ? 'משימת המשך' : 'Follow-up task'}</h4>
+          <p id="lp-task" dir="auto"></p>
+          <button id="lp-create-task">{he ? 'יצירת משימה בעמוד הזה' : 'Create task on this page'}</button>
+          <label id="lp-local-task" hidden>
+            <input type="checkbox" />
+            {he ? 'המשימה בוצעה' : 'Task complete'}
+          </label>
+          <p id="lp-task-status" role="status"></p>
+          <details id="lp-meeting">
+            <summary>{he ? 'תכנון שיחת היכרות ביומן' : 'Plan a discovery call'}</summary>
+            <form id="lp-calendar" autocomplete="off">
+              <p id="lp-calendar-help" class="lp-caption">
+                {he ? 'הקובץ כולל שיחה של 30 דקות לפי השעה המקומית שלכם ואת סדר היום מהאפיון. לא נשלחות הזמנות ולא נקבעת פגישה עם אלון.' : 'Download a 30-minute event in your local time with the agenda above. No invitations are sent and no meeting is booked with Alon.'}
+              </p>
+              <label for="lp-when">{he ? 'תאריך ושעת התחלה' : 'Start date and time'}</label>
+              <input id="lp-when" type="datetime-local" required dir="ltr" aria-describedby="lp-calendar-help" />
+              <button type="submit"><Download size={19} aria-hidden="true" />{he ? 'הורדת קובץ יומן' : 'Download calendar file'} (.ics)</button>
+            </form>
+          </details>
+        </div>
+      </section>
+      <section class="lp-review">
+        <h3>
+          <label for="lp-proposal">{he ? 'הצעה לעיון' : 'Proposal for review'}</label>
+        </h3>
+        <p>
+          {he
+            ? 'ערכו את הטיוטה לפני העברתה לטופס. רק לחיצה על כפתור השליחה בטופס תשלח את הפנייה לאלון.'
+            : 'Edit the draft before transferring it. Only the Send message button in the contact form sends an inquiry to Alon.'}
+        </p>
+        <textarea id="lp-proposal" maxlength="5000" rows="6" dir="auto"></textarea>
+        <label>
+          <input id="lp-approve" type="checkbox" />
+          {he
+            ? 'בדקתי את הטיוטה ואישרתי את העברתה לטופס הפנייה.'
+            : 'I reviewed this draft and approve transferring it to the contact form.'}
+        </label>
+        <button id="lp-transfer" class="cta" disabled>
+          {he ? 'העברה לטופס' : 'Add to contact form'}
+          <ArrowUpRight aria-hidden="true" />
+        </button>
+        <p role="status" id="lp-transfer-status"></p>
+      </section>
+    </div>
+    <div class="lp-more">
+      <a href={root + 'lab/'}>
+        {he ? 'לחזרה למעבדה ולשיבוץ טכנאים' : 'Back to AI Lab and dispatch planning'}{' '}
+        <ArrowUpRight aria-hidden="true" />
+      </a>
+      <a href={root + 'ai-engineering/'}>
+        {he ? 'על פיתוח מערכות AI' : 'About AI engineering'} <ArrowUpRight aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+  <Contact service="intake" />
+</Site>
+<script>
+  import { startIntake } from '../../../lab/intake';
+  startIntake();
+</script>

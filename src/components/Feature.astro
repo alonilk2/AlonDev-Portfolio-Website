@@ -13,7 +13,7 @@ const { title, summary, photo, mobile, industry } = item.data;
 
 <section id="work" aria-labelledby="feature-title">
   <div class="label wrap">
-    <h2 id="feature-title">{he ? 'פרויקט נבחר' : 'Featured project'}</h2>
+    <h2 id="feature-title">{he ? 'פרויקט עבור לקוח' : 'Featured client project'}</h2>
     <span>
       {industry} <span class="slash">/</span> {he ? 'פיתוח אתרים' : 'Web development'}
     </span>
@@ -27,8 +27,7 @@ const { title, summary, photo, mobile, industry } = item.data;
         sizes="(max-width: 740px) 100vw, 73vw"
         quality={83}
         alt=""
-        loading="eager"
-        fetchpriority="high"
+        loading="lazy"
       />
     </div>
     <div class="device" aria-hidden="true">
@@ -39,7 +38,7 @@ const { title, summary, photo, mobile, industry } = item.data;
           widths={[400, 780]}
           sizes="26vw"
           quality={90}
-          loading="eager"
+          loading="lazy"
           alt=""
         />
       </div>

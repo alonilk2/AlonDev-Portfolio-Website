@@ -1,0 +1,270 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Contact from '../../../components/Contact.astro';
+import { locales, rootFor } from '../../../lib/catalog';
+import {
+  ArrowUpRight,
+  Activity,
+  MapPinned,
+  RotateCcw,
+  Workflow,
+  Play,
+  ChevronDown,
+  CircleCheck,
+  SlidersHorizontal,
+  ArrowDown,
+  CalendarDays,
+  CodeXml,
+} from '@lucide/astro';
+import '../../../lab/lab.css';
+import '../../../lab/geo.css';
+export const getStaticPaths = locales;
+const he = Astro.params.locale === 'he';
+const t = (en: string, il: string) => (he ? il : en);
+const root = rootFor(he);
+---
+
+<Site
+  title={t(
+    'Orchestra AI · Field service planning lab | Alon Barenboim',
+    'מעבדת תכנון ושיבוץ טכנאים עם בינה מלאכותית | אלון ברנבוים',
+  )}
+  name={t('Orchestra AI', 'מערכת Orchestra AI')}
+  description={t(
+    'Try a dispatch agent in a simulated Haifa service business. Report a disruption, compare route plans and approve changes to a sandbox schedule.',
+    'התנסו בסוכן לתכנון יום עבודה של צוות טכנאים באזור חיפה. דווחו על תקלה, השוו מסלולים ועלויות ואשרו שינויים ביומן הדגמה מבודד.',
+  )}
+  kind="WebApplication"
+>
+  <article class="orchestra">
+    <div class="o-frame">
+      <div class="o-title">
+        <div class="o-product">
+          <span class="o-symbol" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <div>
+            <h1>
+              {he && 'מערכת '}
+              <bdi>
+                Orchestra <span>AI</span>
+              </bdi>
+            </h1>
+            <p>{t('Field service dispatch · Haifa, Israel', 'שיבוץ טכנאי שטח · חיפה והסביבה')}</p>
+          </div>
+        </div>
+        <div class="o-links">
+          <span id="mode">{t('Connecting…', 'מתחבר…')}</span>
+          <button id="reset-day" class="o-plain">
+            <RotateCcw size={16} aria-hidden="true" />
+            {t('Reset day', 'איפוס היום')}
+          </button>
+        </div>
+      </div>
+      <p id="recording" hidden>
+        {t(
+          'Replay mode · Browse recorded solver runs. Open the local review server for free text, combined incidents and approvals.',
+          'מצב צפייה בתוצאות שמורות. לכתיבה חופשית, שילוב אירועים ואישור שינויים יש לפתוח את שרת הבדיקה המקומי.',
+        )}
+      </p>
+      <div class="o-work">
+        <form class="o-panel o-controls" id="incident">
+          <div class="o-split">
+            <h2>
+              <Activity size={19} aria-hidden="true" />
+              {t('Report an incident', 'דיווח על אירוע')}
+            </h2>
+            <small>{t('Simulation', 'סימולציה')}</small>
+          </div>
+          <p>
+            {t(
+              'Pick one or more events, or describe your own.',
+              'בחרו אירוע אחד או יותר, או תארו בעצמכם מה קרה.',
+            )}
+          </p>
+          <div id="examples"></div>
+          <label for="report">{t('Dispatch message', 'הודעה למוקד')}</label>
+          <textarea
+            id="report"
+            dir="auto"
+            rows="3"
+            maxlength="600"
+            placeholder={t(
+              'Example: Amir is out sick. Add 15 minutes of traffic downtown.',
+              'לדוגמה, אמיר חולה. הוסיפו 15 דקות נסיעה בעיר התחתית.',
+            )}
+          ></textarea>
+          <span id="source-note"></span>
+          <div class="o-split">
+            <label for="cap">
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              {t('Extra cost limit', 'תקרת עלות נוספת')}
+            </label>
+            <label class="o-money">
+              <bdi>₪</bdi>
+              <input
+                aria-label={t('Budget in shekels', 'תקציב בשקלים')}
+                id="cap"
+                type="number"
+                min="0"
+                max="2000"
+                step="1"
+                value="500"
+                required
+              />
+            </label>
+          </div>
+          <div class="o-flags">
+            <label>
+              <input type="checkbox" id="moves" checked />
+              {t('Move bookings', 'הזזת תורים')}
+            </label>
+            <label>
+              <input type="checkbox" id="overtime" checked />
+              {t('Overtime', 'שעות נוספות')}
+            </label>
+          </div>
+          <button class="o-primary" id="solve" type="submit" disabled>
+            <Play size={16} aria-hidden="true" fill="currentColor" />
+            <span id="solve-text">{t('Plan routes', 'תכנון השיבוץ')}</span>
+          </button>
+          <div role="status" id="announce"></div>
+        </form>
+        <section class="o-board">
+          <div class="o-metrics o-panel" id="metrics"></div>
+          <div class="o-panel o-map">
+            <div class="o-split">
+              <h2>
+                <MapPinned size={19} aria-hidden="true" />
+                {t('Service area', 'אזור השירות')}
+              </h2>
+              <div class="o-switch" hidden id="compare">
+                <button id="before">{t('Original', 'לפני')}</button>
+                <button id="after">{t('Proposed', 'הצעה')}</button>
+              </div>
+            </div>
+            <div id="map-panel"></div>
+          </div>
+        </section>
+      </div>
+      <div id="progress" hidden>
+        <span></span>
+      </div>
+      <section id="proposal" class="o-panel o-pad" hidden aria-labelledby="plan-title">
+        <div class="o-split">
+          <h2 id="plan-title" tabindex="-1">
+            <Workflow size={20} aria-hidden="true" />
+            {t('Dispatch options', 'חלופות שיבוץ')}
+          </h2>
+          <span id="plan-timing"></span>
+        </div>
+        <p id="interpreted"></p>
+        <div id="choices"></div>
+        <div id="recovery" hidden></div>
+        <div id="changes"></div>
+        <details id="drafts">
+          <summary>{t('Review customer drafts', 'תצוגת טיוטות ללקוחות')}</summary>
+          <div></div>
+        </details>
+        <div class="o-approval">
+          <div>
+            <strong id="gate"></strong>
+            <p>{t('Example records only. No messages are sent.', 'נתוני דוגמה בלבד. לא נשלחות הודעות.')}</p>
+          </div>
+          <button class="o-primary" id="approve">
+            <CircleCheck size={17} aria-hidden="true" />
+            <span>{t('Approve in sandbox', 'אישור בהדמיה')}</span>
+          </button>
+        </div>
+        <div id="receipt" role="status"></div>
+        <form id="revision" class="o-revision">
+          <label for="followup">{t('Revise this plan', 'עדכון ההצעה')}</label>
+          <div>
+            <input
+              type="text"
+              id="followup"
+              dir="auto"
+              maxlength="600"
+              required
+              placeholder={t('Also cancel J05, no overtime', 'בטלו גם את הביקור J05, בלי שעות נוספות')}
+            />
+            <button class="o-plain" id="revise">
+              {t('Replan', 'תכנון מחדש')}
+            </button>
+          </div>
+        </form>
+      </section>
+      <details id="trace" class="o-panel o-pad">
+        <summary>
+          <CodeXml size={20} aria-hidden="true" />
+          {t('How it works', 'איך זה עובד')} <span id="trace-summary"></span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <p>
+          {t(
+            'Each row records a tool call, its duration and a summary of the data used. The solver checks time windows, qualifications, stock, travel and cost.',
+            'כל שורה מתעדת הפעלת כלי, משך ביצוע ותקציר נתונים. מנוע השיבוץ בודק שעות, הסמכות, מלאי, זמני נסיעה ועלויות.',
+          )}
+        </p>
+        <div id="steps"></div>
+      </details>
+      <section class="o-panel o-pad o-agenda">
+        <div class="o-split">
+          <h2>
+            <CalendarDays size={20} aria-hidden="true" />
+            {t('Team schedule', 'לוח הצוות')}
+          </h2>
+          <span id="day-status"></span>
+        </div>
+        <div id="timeline"></div>
+      </section>
+      <details class="o-panel o-pad o-guide">
+        <summary>
+          {t('Scenario guide, constraints & estimates', 'הסבר על התרחישים, האילוצים וחישוב העלויות')}
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <p>
+          {t(
+            'Start with the sample shift. Report a technician absence, missing parts in a van, a cancellation by visit ID, a downtown fiber outage or a downtown delay of 1–60 minutes. Combine events and refine them before approval. Use fictional details only.',
+            'מתחילים ביום עבודה לדוגמה. אפשר לדווח על היעדרות, חוסר חלפים ברכב, ביטול לפי מזהה ביקור, ניתוק סיב בעיר התחתית או עיכוב של דקה עד שעה באזור. אפשר לשלב אירועים ולעדכן לפני אישור. יש להשתמש בפרטים בדויים בלבד.',
+          )}
+        </p>
+        <p>
+          {t(
+            'Travel times use straight-line distances with a street factor and parking allowance. Routes include the return to base. Each moved appointment adds ₪40, an urgent dispatch ₪60, each overtime minute ₪2 and each extra minute of fleet travel ₪1. These are simulation assumptions.',
+            'הנסיעות כוללות חזרה לבסיס ומוערכות לפי מרחק אווירי, מקדם דרך וזמן חניה. ההדמיה מחשבת 40 ₪ לשינוי ביקור, 60 ₪ לשיבוץ קריאה דחופה, 2 ₪ לדקת עבודה נוספת ושקל לדקת נסיעה נוספת של הצוות.',
+          )}
+        </p>
+        <p>
+          {t(
+            'An urgent outage takes priority. Where possible, alternative routes keep at least the same weighted coverage. Text requests can tighten limits. To relax a limit, use the controls and rerun. A new run starts from the original schedule.',
+            'ניתוק דחוף מקבל עדיפות. המערכת מחפשת הקצאות נוספות עם כיסוי משוקלל דומה או טוב יותר. אפשר להחמיר מגבלות בהודעה. כדי להקל עליהן יש לעדכן את הבקרות ולחשב שוב. הרצה חדשה מתחילה ביומן המקורי.',
+          )}
+        </p>
+      </details>
+      <div class="o-end">
+        <a href={root + 'ai-engineering/'}>
+          {t('Explore AI engineering', 'פיתוח מערכות בינה מלאכותית')}{' '}
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+        <a href={root + 'lab/intake/'}>
+          {t('Try LeadPilot', 'התנסות בכלי אפיון הפניות')} <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+        <a href="#contact">
+          {t('Discuss your workflow', 'נדבר על התהליך בעסק שלכם')} <ArrowDown size={17} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+    <noscript>
+      {t('Enable JavaScript to explore the dispatch simulation.', 'להפעלת ההדמיה נדרש JavaScript.')}
+    </noscript>
+  </article>
+  <Contact service="orchestra" />
+</Site>
+<script>
+  import '../../../lab/app';
+</script>

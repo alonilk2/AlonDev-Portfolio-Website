@@ -1,0 +1,115 @@
+{
+  "goal": "Let customers reserve a place and fill cancellations from the waitlist",
+  "audience": "Clients and trainers",
+  "questions": [
+    "When a spot opens, how long can the next person hold it?",
+    "What should happen if two people request the last slot at once?",
+    "When can a customer cancel and receive a refund?"
+  ],
+  "mvp": [
+    "Book class with date and time",
+    "Join waitlist for unavailable classes",
+    "Pay monthly subscription",
+    "Trainer schedule and attendance"
+  ],
+  "future": [
+    "Allow trainers to send class reminders"
+  ],
+  "risks": [
+    "Two customers could reserve the same slot. Recheck capacity before confirming."
+  ],
+  "architecture": [
+    "Responsive TypeScript web app with server-side validation.",
+    "PostgreSQL for operational records, migrations and backup restore tests.",
+    "Check permissions per action on the server. Log sensitive changes.",
+    "Hosted checkout with verified payment events and duplicate protection."
+  ],
+  "timeline": [
+    "Validate the current workflow with clients and trainers — 21–44 hours.",
+    "Build and demonstrate the first release — 93–190 hours.",
+    "Test representative cases, fix gaps and prepare launch — 28–58 hours."
+  ],
+  "proposal": "Project goal — Let customers reserve a place and fill cancellations from the waitlist. Intended users — Clients and trainers.\nProposed first release — Book class with date and time · Join waitlist for unavailable classes · Pay monthly subscription · Trainer schedule and attendance.\nAllow roughly 142–292 hours for planning purposes, subject to scope review.",
+  "reply": "Thanks for reaching out. Here’s the goal I took from your note — Let customers reserve a place and fill cancellations from the waitlist. A couple of details would help me narrow down the first release.\nWhen a spot opens, how long can the next person hold it?\nWhat should happen if two people request the last slot at once?\nOnce those are clear, we can review scope and cost together.",
+  "task": "Prepare acceptance tests with clients and trainers for “Book class with date and time” and “Trainer schedule and attendance”.",
+  "agenda": [
+    "Walk through the current process for clients and trainers.",
+    "When a spot opens, how long can the next person hold it?",
+    "What should happen if two people request the last slot at once?",
+    "When can a customer cancel and receive a refund?",
+    "Agree on the first release, a success measure and who signs off."
+  ],
+  "estimate": {
+    "rate": 250,
+    "hours": [
+      142,
+      292
+    ],
+    "cost": [
+      35500,
+      73000
+    ],
+    "weeks": [
+      5,
+      10
+    ],
+    "weeklyHours": 30,
+    "lines": [
+      {
+        "field": "product",
+        "label": "Custom app",
+        "min": 44,
+        "max": 80,
+        "value": "app"
+      },
+      {
+        "field": "platform",
+        "label": "Responsive web",
+        "min": 0,
+        "max": 0,
+        "value": "web"
+      },
+      {
+        "field": "accounts",
+        "label": "Multiple roles",
+        "min": 26,
+        "max": 54,
+        "value": "roles"
+      },
+      {
+        "field": "payments",
+        "label": "Subscriptions",
+        "min": 32,
+        "max": 68,
+        "value": "subscriptions"
+      },
+      {
+        "field": "design",
+        "label": "Existing UI kit",
+        "min": 0,
+        "max": 0,
+        "value": "kit"
+      },
+      {
+        "field": "integrations",
+        "label": "No integrations",
+        "min": 0,
+        "max": 0,
+        "value": "none"
+      },
+      {
+        "field": "admin",
+        "label": "Reports & workflows",
+        "min": 40,
+        "max": 90,
+        "value": "reports"
+      }
+    ],
+    "note": "Illustrative range only. The base covers discovery, one workflow, testing and release. Cost equals the sum of hours multiplied by the hourly rate. Weeks round up at 30 hours per week. Allow 15% for discovery, 65% for development and 20% for testing and release. Excludes hosting, provider fees, maintenance, tax and time waiting for approvals."
+  },
+  "meta": {
+    "model": "Qwen3 4B · local",
+    "tokens": 513,
+    "ms": 3391
+  }
+}
