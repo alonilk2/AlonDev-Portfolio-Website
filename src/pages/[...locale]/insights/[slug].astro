@@ -1,0 +1,52 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Site from '../../../layouts/Site.astro';
+import { pageFor, slugOf, catalog, toolFor } from '../../../lib/catalog';
+import PageIntro from '../../../components/PageIntro.astro';
+import ArticleBody from '../../../components/ArticleBody.astro';
+import ReadingList from '../../../components/ReadingList.astro';
+import Contact from '../../../components/Contact.astro';
+export async function getStaticPaths() {
+  return (await getCollection('insights')).map(pageFor);
+}
+interface Props {
+  item: CollectionEntry<'insights'>;
+}
+const { item } = Astro.props;
+const he = Astro.params.locale === 'he';
+const { Content, headings } = await render(item);
+const { title, description, service } = item.data;
+const { guides, services, link, root } = await catalog(he);
+const related = guides.filter((g) => g.id !== item.id && g.data.service === service).slice(0, 2);
+const provider = services.find((s) => slugOf(s) === service);
+if (!provider) throw Error('Unknown service in ' + item.id);
+const tool = toolFor(he, service);
+const label = he ? 'מדריכים' : 'Guides';
+const links = [
+  { label: provider.data.short, url: link(provider) },
+  { label: tool.title, url: root + 'tools/' + tool.slug + '/' },
+  ...related.map((g) => ({ label: g.data.title, url: link(g) })),
+];
+if (service === 'web-development')
+  links.push({
+    label: he ? 'סיפור הפרויקט של אקדמיית Mavlayev' : 'Mavlayev Academy case study',
+    url: root + 'work/mavlayev-academy/',
+  });
+---
+
+<Site
+  title={title + (he ? ' | אלון ברנבוים' : ' | Alon Barenboim')}
+  description={description}
+  name={title}
+  section={{ label, path: root + 'insights/' }}
+  kind="Article"
+>
+  <PageIntro he={he} title={title} intro={description} category={label} section="insights/" byline />
+  <ArticleBody he={he} headings={headings}>
+    <Content />
+  </ArticleBody>
+  <div class="wrap">
+    <ReadingList he={he} title={he ? 'להמשך התכנון' : 'Plan your next step'} links={links} />
+  </div>
+  <Contact service={service} />
+</Site>

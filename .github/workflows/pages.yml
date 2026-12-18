@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [master]
   push:
-    branches: [master, redesign/alondev-v2]
+    branches: [master, redesign/alondev-v2, feature/organic-he-en]
   workflow_dispatch:
 
 permissions:

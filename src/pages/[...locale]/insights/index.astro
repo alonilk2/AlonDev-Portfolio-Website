@@ -1,0 +1,45 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { locales, catalog, slugOf } from '../../../lib/catalog';
+import PageIntro from '../../../components/PageIntro.astro';
+import ReadingList from '../../../components/ReadingList.astro';
+export function getStaticPaths() {
+  return locales();
+}
+const he = Astro.params.locale === 'he';
+const { guides, services, link, root } = await catalog(he);
+const title = he ? 'מדריכים לפיתוח תוכנה לעסקים וליזמים' : 'Software guides for founders and businesses';
+const description = he
+  ? 'איך משווים הצעות מחיר, מגדירים מוצר ראשון ובוחרים מה כדאי לפתח? מדריכים מעשיים עם תרחישים ודוגמאות לתכנון הפרויקט.'
+  : 'Practical guides to pricing a web or mobile app, choosing a developer and deciding which features to build first, with worked examples.';
+---
+
+<Site
+  title={title + (he ? ' | אלון ברנבוים' : ' | Alon Barenboim')}
+  description={description}
+  name={title}
+  kind="CollectionPage"
+>
+  <PageIntro he={he} title={title} intro={description} />
+  <div class="wrap">
+    {services.map((service) => (
+      <ReadingList
+        title={service.data.short}
+        he={he}
+        links={guides
+          .filter((g) => g.data.service === slugOf(service))
+          .map((g) => ({ label: g.data.title, url: link(g) }))}
+      />
+    ))}
+    <ReadingList
+      he={he}
+      title={he ? 'לתכנון מעשי' : 'Try a tool'}
+      links={[
+        {
+          label: he ? 'מחשבונים ומחולל אפיון' : 'Calculators and project brief builder',
+          url: root + 'tools/',
+        },
+      ]}
+    />
+  </div>
+</Site>

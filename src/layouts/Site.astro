@@ -1,86 +1,164 @@
 ---
 import Header from '../components/Header.astro';
+import Analytics from '../components/Analytics.astro';
 import { ArrowUp, ArrowUpRight } from '@lucide/astro';
 import '../styles/global.css';
 import sans from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
-
+import heebo from '@fontsource-variable/heebo/files/heebo-hebrew-wght-normal.woff2?url';
+import frank from '@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-500-normal.woff2?url';
 interface Props {
   title: string;
   description: string;
+  name?: string;
   noIndex?: boolean;
+  kind?: 'Service' | 'Article' | 'CreativeWork' | 'WebApplication' | 'CollectionPage' | 'WebPage';
+  section?: { label: string; path: string };
 }
-const { title, description, noIndex } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const social = new URL('/social.png', Astro.site);
+const { title, description, noIndex, name = title, kind = 'WebPage', section } = Astro.props;
+const he = Astro.url.pathname.startsWith('/he/');
+const lang = he ? 'he' : 'en',
+  home = he ? '/he/' : '/';
+const englishPath = noIndex ? '/' : he ? Astro.url.pathname.slice(3) : Astro.url.pathname;
+const hebrewPath = '/he' + englishPath;
+const url = (path: string) => new URL(path, Astro.site).href;
+const canonical = url(Astro.url.pathname);
+const social = url('/share/' + lang + '/' + (englishPath.slice(1, -1) || 'home') + '.png');
 const profiles = { LinkedIn: 'https://www.linkedin.com/in/alonbar1/', GitHub: 'https://github.com/alonilk2' };
+const person = { '@id': url('/#alon') };
+const website = { '@id': url('/#website') };
+const crumbs = [
+  { label: he ? 'בית' : 'Home', path: home },
+  ...(section ? [section] : []),
+  { label: name, path: Astro.url.pathname },
+];
 const graph = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'Person',
-      '@id': Astro.site + '#alon',
+      ...person,
       name: 'Alon Barenboim',
+      alternateName: 'אלון ברנבוים',
       jobTitle: 'Full-Stack Software Engineer',
-      url: Astro.site,
+      url: url('/'),
       sameAs: Object.values(profiles),
     },
     {
       '@type': 'WebSite',
+      ...website,
       name: 'Alon Barenboim',
-      url: Astro.site,
-      inLanguage: 'en',
-      author: { '@id': Astro.site + '#alon' },
+      alternateName: 'AlonDev',
+      url: url('/'),
+      inLanguage: ['en', 'he'],
+      author: person,
     },
+    {
+      '@type': kind,
+      '@id': canonical + '#content',
+      name,
+      url: canonical,
+      description,
+      image: social,
+      ...(kind === 'Service'
+        ? { provider: person, areaServed: 'Israel', serviceType: name }
+        : { inLanguage: lang, author: person, isPartOf: website }),
+      ...(kind === 'Article' ? { headline: name, datePublished: '2026-12-18' } : {}),
+      ...(kind === 'WebApplication'
+        ? {
+            applicationCategory: 'BusinessApplication',
+            operatingSystem: 'Web',
+            offers: { '@type': 'Offer', price: 0, priceCurrency: 'ILS' },
+          }
+        : {}),
+    },
+    ...(englishPath === '/'
+      ? []
+      : [
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: crumbs.map(({ label, path }, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: label,
+              item: url(path),
+            })),
+          },
+        ]),
   ],
 };
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={he ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noIndex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {noIndex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="en" href={url(englishPath)} />
+        <link rel="alternate" hreflang="he" href={url(hebrewPath)} />
+        <link rel="alternate" hreflang="x-default" href={url(englishPath)} />
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(graph).replaceAll('<', '\\u003c')}
+        />
+      </>
+    )}
     <link rel="icon" href="/ab.svg" type="image/svg+xml" />
-    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin="anonymous" />
+    {(he ? [heebo, frank] : [sans, serif]).map((font) => (
+      <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
+    ))}
     <meta name="theme-color" content="#f8f7f2" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={kind === 'Article' ? 'article' : 'website'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:locale" content={he ? 'he_IL' : 'en_US'} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={social} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Alon Barenboim · Full-stack software engineer" />
+    <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(graph)} />
   </head>
   <body>
     <a class="skip" href="#main">
-      Skip to content
+      {he ? 'דילוג לתוכן' : 'Skip to content'}
     </a>
-    <Header />
+    <Header
+      he={he}
+      other={he ? englishPath : hebrewPath}
+      localContact={['Article', 'Service', 'WebApplication'].includes(kind)}
+    />
     <main id="main">
       <slot />
     </main>
     <footer>
       <div class="wrap">
-        <span>© {new Date().getFullYear()} Alon Barenboim</span>
-        {Object.entries(profiles).map(([name, url]) => (
-          <a href={url}>
-            {name}
+        <span>
+          {he ? 'אלון ברנבוים' : 'Alon Barenboim'} © {new Date().getFullYear()}
+        </span>
+        <button id="analytics-settings" type="button" hidden>
+          {he ? 'הגדרות מדידה' : 'Analytics settings'}
+        </button>
+        {Object.entries(profiles).map(([label, target]) => (
+          <a href={target}>
+            {he ? (label === 'LinkedIn' ? 'לינקדאין' : 'גיטהאב') : label}
             <ArrowUpRight aria-hidden="true" />
           </a>
         ))}
         <a href="#top">
-          Back to top <ArrowUp aria-hidden="true" />
+          {he ? 'לראש העמוד' : 'Back to top'} <ArrowUp aria-hidden="true" />
         </a>
       </div>
     </footer>
+    <Analytics he={he} />
     <script>
       if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const observer = new IntersectionObserver((entries) => {
@@ -122,16 +200,27 @@ const graph = {
     font-size: clamp(1rem, 1.2vw, 1.3rem);
   }
   footer span {
-    margin-right: auto;
+    margin-inline-end: auto;
   }
   footer a {
     display: inline-flex;
     align-items: center;
     gap: 0.1em;
   }
+  footer button {
+    border: 0;
+    padding: 0.5rem 0;
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    letter-spacing: inherit;
+  }
+  footer button:hover,
   footer a:hover {
     color: #a4afff;
   }
+  footer button:focus-visible,
   footer a:focus-visible {
     outline-color: #a4afff;
   }

@@ -1,0 +1,56 @@
+---
+import { ArrowDown, Download, RotateCcw } from '@lucide/astro';
+import './tools.css';
+
+interface Props {
+  id: string;
+  he: boolean;
+  heading: string;
+  results: string;
+  download?: boolean;
+}
+
+const { id, he, heading, results, download } = Astro.props;
+---
+
+<div class="project-tool" id={id} data-lang={he ? 'he' : 'en'}>
+  <noscript>
+    <p>
+      {he
+        ? 'כדי להשתמש בכלי יש להפעיל JavaScript. אפשר גם לפנות אליי ישירות בדוא״ל.'
+        : 'Enable JavaScript to use this tool, or email me directly.'}
+    </p>
+  </noscript>
+  <form autocomplete="off" aria-label={heading}>
+    <fieldset disabled>
+      <legend>{heading}</legend>
+      <div class="tool-inputs">
+        <slot />
+      </div>
+    </fieldset>
+    <button type="reset" class="tool-reset">
+      <RotateCcw size={16} aria-hidden="true" />
+      {he ? 'איפוס השדות' : 'Reset fields'}
+    </button>
+  </form>
+  <div class="tool-panel">
+    <h2>{results}</h2>
+    <slot name="result" />
+    <div class="tool-actions">
+      {download && (
+        <button type="button" data-download class="cta" disabled>
+          {he ? 'הורדת האפיון כקובץ טקסט' : 'Download brief (.txt)'} <Download size={20} aria-hidden="true" />
+        </button>
+      )}
+      <button type="button" data-prefill class={download ? 'underlined' : 'cta'} disabled>
+        {he ? 'העברה לטופס הפנייה' : 'Add to contact form'} <ArrowDown size={20} aria-hidden="true" />
+      </button>
+    </div>
+    <p class="tool-tip" role="status" data-feedback></p>
+    <p class="tool-note">
+      {he
+        ? 'אפשר לערוך את ההודעה לפני השליחה. מילוי הטופס אינו שולח אותה.'
+        : 'You can edit the message before sending. Adding it to the form only creates a draft.'}
+    </p>
+  </div>
+</div>

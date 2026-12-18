@@ -1,0 +1,183 @@
+---
+import Tool from './Tool.astro';
+
+interface Props {
+  he: boolean;
+}
+const { he } = Astro.props;
+const t = (en: string, hebrew: string) => (he ? hebrew : en);
+interface Choice {
+  name: string;
+  label: string;
+  options: [label: string, low: number, high: number][];
+}
+const fields: Choice[] = [
+  {
+    name: 'product',
+    label: t('Product', 'סוג המוצר'),
+    options: [
+      [t('Custom app', 'אפליקציה ייעודית'), 44, 80],
+      [t('Business website', 'אתר לעסק'), 22, 40],
+      [t('Internal system', 'מערכת ניהול לעסק'), 60, 110],
+      [t('SaaS product', 'מוצר תוכנה במנוי'), 90, 170],
+    ],
+  },
+  {
+    name: 'platform',
+    label: t('Platform', 'פלטפורמה'),
+    options: [
+      [t('Responsive web', 'אתר מותאם לנייד'), 0, 0],
+      [t('Android', 'מערכת אנדרואיד'), 20, 40],
+      [t('iOS', 'מערכת iOS'), 20, 40],
+      [t('iOS + Android', 'אייפון ואנדרואיד'), 36, 72],
+      [t('Web + both apps', 'אתר ושתי אפליקציות'), 54, 110],
+    ],
+  },
+  {
+    name: 'accounts',
+    label: t('User access', 'גישה והרשאות'),
+    options: [
+      [t('Email sign-in', 'כניסה בדוא״ל'), 12, 24],
+      [t('No sign-in', 'ללא הרשמה'), 0, 0],
+      [t('Multiple roles', 'מספר רמות הרשאה'), 26, 54],
+    ],
+  },
+  {
+    name: 'payments',
+    label: t('Payments', 'תשלומים'),
+    options: [
+      [t('None', 'ללא סליקה'), 0, 0],
+      [t('Single payments', 'תשלום חד־פעמי'), 14, 32],
+      [t('Subscriptions', 'ניהול מנויים'), 32, 68],
+    ],
+  },
+  {
+    name: 'design',
+    label: t('Design', 'עיצוב'),
+    options: [
+      [t('Existing UI kit', 'רכיבים מוכנים'), 0, 0],
+      [t('Custom interface', 'ממשק בעיצוב אישי'), 20, 50],
+    ],
+  },
+  {
+    name: 'integrations',
+    label: t('External services', 'חיבור לשירותים חיצוניים'),
+    options: [
+      [t('None', 'ללא חיבורים'), 0, 0],
+      [t('One simple API', 'חיבור פשוט אחד'), 10, 24],
+      [t('Several systems', 'מספר מערכות'), 32, 76],
+      [t('AI workflow', 'שילוב בינה מלאכותית'), 34, 90],
+    ],
+  },
+  {
+    name: 'admin',
+    label: t('Admin area', 'ממשק ניהול'),
+    options: [
+      [t('Basic editing', 'עריכה בסיסית'), 12, 20],
+      [t('None', 'ללא ממשק ניהול'), 0, 0],
+      [t('Reports & workflows', 'דוחות ותהליכי עבודה'), 40, 90],
+    ],
+  },
+];
+---
+
+<Tool
+  id="estimate"
+  {he}
+  heading={t('What do you need?', 'מה ייכלל בפרויקט?')}
+  results={t('Sample development budget', 'תקציב פיתוח לדוגמה')}
+>
+  {fields.map((field) => (
+    <label>
+      <span>{field.label}</span>
+      <select name={field.name}>
+        {field.options.map(([option, low, high], index) => (
+          <option value={index} data-low={low} data-high={high}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </label>
+  ))}
+  <label>
+    <span>{t('Example hourly rate (₪)', 'תעריף לדוגמה לשעה (₪)')}</span>
+    <input type="number" name="rate" min="1" max="10000" step="1" value="250" required />
+  </label>
+  <p class="tool-note tool-wide">
+    {t(
+      'Adjust the sample rate to compare budgets. A business website always uses the responsive web option.',
+      'אפשר לשנות את תעריף הדוגמה כדי להשוות תקציבים. בחירה באתר לעסק קובעת אוטומטית את הפלטפורמה לאתר מותאם לנייד.',
+    )}
+  </p>
+  <Fragment slot="result">
+    <div aria-live="polite" aria-atomic="true">
+      <strong class="tool-value">
+        <bdi dir="ltr" data-value="budget"></bdi>
+      </strong>
+      <p>
+        {t('Total hours', 'סך שעות העבודה')} <bdi data-value="hours" dir="ltr"></bdi>
+      </p>
+    </div>
+    <dl>
+      {fields.map((field) => (
+        <div data-line={field.name} hidden={field.options[0][2] === 0}>
+          <dt>{field.label}</dt>
+          <dd>
+            <bdi data-value={field.name} dir="ltr"></bdi> {t('hrs', 'שעות')}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="tool-note">
+      {t(
+        'Each option adds a sample range of hours. The base product covers planning, a core workflow, testing and release. Multiply the total by the hourly rate to get the budget.',
+        'לכל בחירה נוסף טווח שעות להמחשה. הבסיס כולל אפיון, תהליך מרכזי אחד, בדיקות והשקה. התקציב מחושב לפי סך השעות כפול התעריף.',
+      )}
+    </p>
+    <p class="tool-note">
+      {t(
+        'These are illustrative assumptions. A quote requires a review of the scope. Hosting, third-party fees, maintenance and taxes are excluded.',
+        'החישוב להמחשה בלבד. הצעת מחיר מחייבת בדיקה של היקף העבודה. החישוב אינו כולל אחסון, עלויות ספקים, תחזוקה ומסים.',
+      )}
+    </p>
+  </Fragment>
+</Tool>
+
+<script>
+  import { bindTool, money } from './interactive';
+  bindTool('estimate', ({ he, form, panel, output }) => {
+    const selectors = [...form.querySelectorAll('select')];
+    const platform = form.querySelector<HTMLSelectElement>('[name="platform"]')!;
+    platform.disabled = form.querySelector<HTMLSelectElement>('[name="product"]')!.selectedIndex === 1;
+    if (platform.disabled) platform.selectedIndex = 0;
+    let min = 0;
+    let max = 0;
+    const draft = [he ? 'אשמח לדבר על פיתוח המוצר הבא.' : 'I’d like to discuss this project.'];
+    for (const select of selectors) {
+      const option = select.selectedOptions[0];
+      const low = Number(option.dataset.low);
+      const high = Number(option.dataset.high);
+      min += low;
+      max += high;
+      panel.querySelector<HTMLElement>(`[data-line="${select.name}"]`)!.hidden = high === 0;
+      output(select.name, `${low}–${high}`);
+      const label = select.labels[0].querySelector('span')!.textContent;
+      draft.push(`${label} — ${option.text}`);
+    }
+    const rate = form.querySelector<HTMLInputElement>('[name="rate"]')!;
+    const hours = `${min}–${max}`;
+    output('hours', hours);
+    if (!rate.validity.valid) {
+      output('budget', '—');
+      return '';
+    }
+    const range = `${money(min * rate.valueAsNumber)} – ${money(max * rate.valueAsNumber)}`;
+    output('budget', range);
+    draft.push(
+      he
+        ? `אומדן לדוגמה של ${hours} שעות בתעריף ${money(rate.valueAsNumber)} לשעה, בטווח ${range}.`
+        : `Illustrative estimate of ${hours} hours at ${money(rate.valueAsNumber)} per hour, totaling ${range}.`,
+    );
+    return draft.join('\n');
+  });
+</script>

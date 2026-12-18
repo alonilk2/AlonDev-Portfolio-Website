@@ -7,17 +7,18 @@ interface Props {
   item: CollectionEntry<'work'>;
 }
 const { item } = Astro.props;
+const he = item.id.startsWith('he/');
 const { title, summary, photo, mobile, industry } = item.data;
 ---
 
 <section id="work" aria-labelledby="feature-title">
   <div class="label wrap">
-    <h2 id="feature-title">Featured project</h2>
+    <h2 id="feature-title">{he ? 'פרויקט נבחר' : 'Featured project'}</h2>
     <span>
-      {industry} <span class="slash">/</span> Web development
+      {industry} <span class="slash">/</span> {he ? 'פיתוח אתרים' : 'Web development'}
     </span>
   </div>
-  <a class="feature" href={'/work/' + item.id + '/'}>
+  <a class="feature" href={(he ? '/he/' : '/') + 'work/' + item.id.split('/')[1] + '/'}>
     <div class="photo">
       <Picture
         src={photo}
@@ -47,7 +48,7 @@ const { title, summary, photo, mobile, industry } = item.data;
       <h3>{title}</h3>
       <p>{summary}</p>
       <span class="underlined">
-        View case study <ArrowUpRight aria-hidden="true" />
+        {he ? 'לסיפור הפרויקט' : 'View case study'} <ArrowUpRight aria-hidden="true" />
       </span>
     </div>
   </a>
@@ -229,6 +230,27 @@ const { title, summary, photo, mobile, industry } = item.data;
       margin: 0.55em 0 1.2em;
       font-size: 1.1rem;
       max-width: 18em;
+    }
+  }
+  :global([dir='rtl']) h3 {
+    line-height: 1.04;
+    max-width: 5.32em;
+  }
+  @media (min-width: 741px) {
+    :global([dir='rtl']) .device {
+      left: 4%;
+      right: auto;
+      transform: perspective(1250px) rotateY(22deg) rotateX(12deg) rotateZ(11deg);
+    }
+    :global([dir='rtl']) .photo {
+      inset: 0 16% 0 11%;
+    }
+    :global([dir='rtl']) .feature::before {
+      background:
+        linear-gradient(270deg, #0009, transparent 64%), linear-gradient(0deg, #0009, transparent 55%);
+    }
+    :global([dir='rtl']) .info p {
+      max-width: 47%;
     }
   }
 </style>

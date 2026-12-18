@@ -6,11 +6,11 @@ industry: Education
 role: Web design & development
 tools: [Next.js, React, Sass, Material UI, EmailJS]
 url: https://imbarber.com/
-photo: ../../assets/class.jpg
+photo: ../../../assets/class.jpg
 photoAlt: A student watches a barber demonstrate a cut at Mavlayev Academy.
-mobile: ../../assets/mobile.png
-desktop: ../../assets/desktop.png
-detail: ../../assets/courses.png
+mobile: ../../../assets/mobile.png
+desktop: ../../../assets/desktop.png
+detail: ../../../assets/courses.png
 detailAlt: The Hebrew course comparison showing eight lessons for both group and one-on-one training.
 ---
 

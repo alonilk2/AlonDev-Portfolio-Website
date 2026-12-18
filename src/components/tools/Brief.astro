@@ -1,0 +1,154 @@
+---
+import Tool from './Tool.astro';
+
+interface Props {
+  he: boolean;
+}
+const { he } = Astro.props;
+const t = (en: string, hebrew: string) => (he ? hebrew : en);
+const questions = [
+  {
+    name: 'goal',
+    label: t('Business goal', 'מטרת הפרויקט'),
+    required: true,
+    hint: t(
+      'Let students register for a workshop without phone calls.',
+      'לאפשר לתלמידים להירשם לסדנה בלי להתקשר למשרד.',
+    ),
+  },
+  {
+    name: 'users',
+    label: t('Users and roles', 'משתמשים ותפקידים'),
+    required: true,
+    hint: t(
+      'Students book places. Coordinators manage capacity.',
+      'התלמידים נרשמים והרכזים מנהלים את מספר המקומות.',
+    ),
+  },
+  {
+    name: 'journey',
+    label: t('Main user journey', 'תהליך השימוש המרכזי'),
+    required: true,
+    hint: t(
+      'Select a workshop, choose a date and receive a confirmation.',
+      'בחירת סדנה ומועד, מילוי פרטים וקבלת אישור.',
+    ),
+  },
+  {
+    name: 'screens',
+    label: t('Screens and data', 'מסכים ומידע'),
+    hint: t(
+      'Workshop list, open dates, registration form and attendance list.',
+      'רשימת סדנאות, מועדים פנויים, טופס הרשמה ורשימת משתתפים.',
+    ),
+  },
+  {
+    name: 'scope',
+    label: t('First release and integrations', 'גרסה ראשונה וחיבורים נדרשים'),
+    hint: t(
+      'Prevent overbooking and email each student a confirmation.',
+      'מניעת רישום יתר ושליחת אישור בדוא״ל לכל תלמיד.',
+    ),
+  },
+  {
+    name: 'later',
+    label: t('Future features', 'תכונות להמשך'),
+    hint: t('Add a waiting list and accept online payments.', 'ניהול רשימת המתנה ותשלום מקוון.'),
+  },
+  {
+    name: 'success',
+    label: t('How to measure success', 'מדד להצלחה'),
+    hint: t(
+      'Track how many students finish registration without help.',
+      'לבדוק כמה תלמידים השלימו הרשמה ללא עזרה.',
+    ),
+  },
+];
+---
+
+<Tool
+  id="brief"
+  {he}
+  heading={t('Describe your idea', 'תיאור הרעיון')}
+  results={t('Your project brief', 'מסמך האפיון שלכם')}
+  download
+>
+  <p class="tool-note tool-wide">
+    {t(
+      'Complete the first three fields. Use the workshop example for inspiration. Leave out confidential details.',
+      'מלאו את שלושת שדות החובה הראשונים. אפשר להיעזר בדוגמה של הרשמה לסדנה. הימנעו מהזנת מידע סודי.',
+    )}
+  </p>
+  {questions.map(({ name, label, hint, required }) => (
+    <label class="tool-wide">
+      <span>
+        {label}
+        {required ? (he ? ' (חובה)' : ' (required)') : ''}
+      </span>
+      <textarea
+        dir="auto"
+        rows="2"
+        name={name}
+        placeholder={hint}
+        maxlength="550"
+        required={required}
+      ></textarea>
+    </label>
+  ))}
+  <Fragment slot="result">
+    <p class="tool-note" aria-live="polite" data-value="progress"></p>
+    <dl class="brief-preview">
+      {questions.map(({ name, label }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd data-value={name} dir="auto"></dd>
+        </div>
+      ))}
+    </dl>
+    <p class="tool-note">
+      {t(
+        'Your draft stays in this tab. Download a copy before leaving the page.',
+        'הטיוטה נשארת בלשונית הנוכחית. הורידו עותק לפני היציאה מהעמוד.',
+      )}
+    </p>
+  </Fragment>
+</Tool>
+<script>
+  import { bindTool } from './interactive';
+  bindTool('brief', ({ he, form, output, panel }) => {
+    const fields = [...form.querySelectorAll('textarea')];
+    const documentLines = [he ? 'מסמך אפיון ראשוני' : 'Initial project brief'];
+    let complete = 0;
+    for (const field of fields) {
+      const label = panel.querySelector(`[data-value="${field.name}"]`)!.previousElementSibling!.textContent;
+      const value = field.value.trim();
+      if (value) complete++;
+      const text = value || (he ? 'טרם הוגדר' : 'To be defined');
+      output(field.name, text);
+      documentLines.push(`${label}\n${text}`);
+    }
+    output(
+      'progress',
+      he
+        ? `מילאתם ${complete} מתוך ${fields.length} סעיפים.`
+        : `${complete} of ${fields.length} sections complete.`,
+    );
+    return documentLines.join('\n\n');
+  });
+</script>
+<style>
+  dl.brief-preview > div {
+    display: block;
+    padding-block: 0.85em;
+  }
+  dl.brief-preview dt {
+    font-weight: 700;
+    margin-bottom: 0.25em;
+  }
+  dl.brief-preview dd {
+    font-weight: 500;
+    text-align: start;
+    color: #404052;
+    white-space: pre-wrap;
+  }
+</style>

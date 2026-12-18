@@ -1,0 +1,190 @@
+.project-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 6rem);
+  padding-block: clamp(1.6rem, 4vw, 4.5rem);
+  border-block: 1px solid var(--line);
+  font-size: clamp(1rem, 1.17vw, 1.22rem);
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+.project-tool :is(form, fieldset, legend, button) {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.project-tool [hidden] {
+  display: none;
+}
+.project-tool :is(legend, h2) {
+  font-weight: 800;
+  font-size: clamp(1.6rem, 2.05vw, 2.3rem);
+  line-height: 1.18;
+  letter-spacing: -0.045em;
+  margin-bottom: 1em;
+}
+.project-tool .tool-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25em;
+}
+.project-tool label {
+  display: grid;
+  gap: 0.5em;
+  align-content: end;
+  font-weight: 700;
+  min-width: 0;
+}
+.project-tool :is(select, input, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.1em;
+  padding: 0.7em 0.8em;
+  border: 1px solid #878883;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.project-tool input[type='number'] {
+  direction: ltr;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.project-tool:lang(he) input[type='number'] {
+  text-align: right;
+}
+.project-tool :is(input, textarea)::placeholder {
+  color: #626262;
+}
+.project-tool textarea {
+  resize: vertical;
+  min-height: 5em;
+}
+.project-tool :is(input, textarea):user-invalid {
+  border-color: #a13c30;
+}
+.project-tool .tool-wide {
+  grid-column: 1/-1;
+}
+.project-tool button {
+  cursor: pointer;
+  display: inline-flex;
+  gap: 0.55em;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: none;
+}
+.project-tool button.cta {
+  background: var(--blue);
+  color: white;
+  padding: 0.8em 1.1em;
+  font-weight: 700;
+  font-size: clamp(1rem, 1.3vw, 1.4rem);
+}
+.project-tool button.cta:hover {
+  background: #1728ce;
+}
+.project-tool .tool-reset {
+  margin-top: 0.9rem;
+  color: var(--muted);
+}
+.project-tool :is(button.underlined, .tool-reset):hover {
+  color: var(--blue);
+}
+.project-tool .tool-panel {
+  background: #e8eafb;
+  padding: clamp(1.4rem, 3vw, 3.4rem);
+  overflow-wrap: anywhere;
+}
+.project-tool .tool-value {
+  min-height: 1.17em;
+  display: block;
+  margin: 0.12em 0 0.55em;
+  color: #1728ce;
+  font-weight: 800;
+  font-size: clamp(1.72rem, 2.85vw, 3.4rem);
+  line-height: 1.17;
+  letter-spacing: -0.044em;
+  font-variant-numeric: tabular-nums;
+}
+.project-tool dd:empty {
+  min-height: 1.45em;
+}
+@media (scripting: none) {
+  .project-tool :is(form, .tool-panel) {
+    display: none;
+  }
+}
+.project-tool dl {
+  margin-block: 1em;
+}
+.project-tool dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.6em;
+  border-top: 1px solid #b9bdde;
+}
+.project-tool dd {
+  font-weight: 700;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.project-tool .tool-note,
+.project-tool .tool-tip {
+  font-size: max(0.9em, 0.96rem);
+  color: #404052;
+  line-height: 1.5;
+}
+.project-tool .tool-note + .tool-note {
+  margin-top: 0.65em;
+}
+.project-tool .tool-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.2rem;
+  flex-wrap: wrap;
+  margin: 1.65em 0 0.8em;
+}
+.project-tool .tool-tip:not(:empty) {
+  margin-bottom: 1rem;
+  color: #90281e;
+  font-weight: 700;
+}
+.project-tool:lang(he) :is(h2, legend, button),
+.project-tool:lang(he) {
+  letter-spacing: normal;
+}
+@media (max-width: 940px) {
+  .project-tool {
+    grid-template-columns: 1fr;
+  }
+  .project-tool button.underlined {
+    width: 100%;
+  }
+  .project-tool .tool-value {
+    font-size: clamp(1.7rem, 5.6vw, 3rem);
+  }
+}
+@media (max-width: 590px) {
+  .project-tool .tool-inputs {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .project-tool dl > div {
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+  }
+  .project-tool .tool-panel {
+    padding: 1.3rem 1.05rem;
+  }
+}

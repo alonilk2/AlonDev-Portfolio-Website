@@ -1,0 +1,60 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { locales, toolsFor, catalog, slugOf } from '../../../lib/catalog';
+import PageIntro from '../../../components/PageIntro.astro';
+import ReadingList from '../../../components/ReadingList.astro';
+import Contact from '../../../components/Contact.astro';
+import Estimate from '../../../components/tools/Estimate.astro';
+import Brief from '../../../components/tools/Brief.astro';
+import Automation from '../../../components/tools/Automation.astro';
+export function getStaticPaths() {
+  return locales().flatMap(({ params }) =>
+    toolsFor(params.locale === 'he').map((tool) => ({
+      params: { ...params, slug: tool.slug },
+      props: { tool },
+    })),
+  );
+}
+interface Props {
+  tool: ReturnType<typeof toolsFor>[number];
+}
+const { tool } = Astro.props;
+const he = Astro.params.locale === 'he';
+const { services, guides, link, root } = await catalog(he);
+const label = he ? 'כלים' : 'Tools';
+const related = [...services, ...guides].filter((item) =>
+  item.collection === 'services' ? slugOf(item) === tool.service : item.data.service === tool.service,
+);
+---
+
+<Site
+  title={tool.title + (he ? ' | אלון ברנבוים' : ' | Alon Barenboim')}
+  description={tool.description}
+  kind="WebApplication"
+  name={tool.title}
+  section={{ label, path: root + 'tools/' }}
+>
+  <PageIntro he={he} title={tool.title} intro={tool.description} section="tools/" category={label} />
+  <div class="wrap">
+    <div class="tool-area">
+      {tool.slug === 'project-estimator' ? (
+        <Estimate he={he} />
+      ) : tool.slug === 'project-brief' ? (
+        <Brief he={he} />
+      ) : (
+        <Automation he={he} />
+      )}
+    </div>
+    <ReadingList
+      he={he}
+      title={he ? 'מידע נוסף' : 'Explore this topic'}
+      links={related.map((item) => ({ label: item.data.title, url: link(item) }))}
+    />
+  </div>
+  <Contact service={tool.service} />
+</Site>
+<style>
+  .tool-area {
+    padding-block: clamp(2.25rem, 4vw, 5rem);
+  }
+</style>

@@ -1,17 +1,20 @@
 ---
-import Site from '../../layouts/Site.astro';
+import Site from '../../../layouts/Site.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import { ArrowUpRight, ArrowLeft } from '@lucide/astro';
 
+import { pageFor } from '../../../lib/catalog';
 export async function getStaticPaths() {
   const items = await getCollection('work');
-  return items.map((item) => ({ params: { slug: item.id }, props: { item } }));
+  return items.map(pageFor);
 }
 interface Props {
   item: CollectionEntry<'work'>;
 }
 const { item } = Astro.props;
+const he = Astro.params.locale === 'he';
+const home = he ? '/he/' : '/';
 const { Content } = await render(item);
 const {
   title,
@@ -29,17 +32,23 @@ const {
 } = item.data;
 ---
 
-<Site title={title + ' — A project by Alon Barenboim'} description={description}>
+<Site
+  title={title + (he ? ' | בניית אתר לאקדמיה — אלון ברנבוים' : ' — A project by Alon Barenboim')}
+  name={title}
+  description={description}
+  kind="CreativeWork"
+  section={{ label: he ? 'עבודות' : 'Work', path: home + '#work' }}
+>
   <article class="wrap">
-    <a class="back" href="/#work">
-      <ArrowLeft size={20} aria-hidden="true" /> Back to work
+    <a class="back" href={home + '#work'}>
+      <ArrowLeft size={20} aria-hidden="true" /> {he ? 'חזרה לעבודות' : 'Back to work'}
     </a>
     <section class="opening grid">
       <h1>{title}</h1>
       <div>
         <p>{description}</p>
         <a class="underlined" href={url}>
-          Visit live site <ArrowUpRight aria-hidden="true" />
+          {he ? 'לביקור באתר' : 'Visit live site'} <ArrowUpRight aria-hidden="true" />
         </a>
       </div>
     </section>
@@ -51,7 +60,7 @@ const {
         sizes="(max-width: 600px) 82vw, 60vw"
         loading="eager"
         fetchpriority="high"
-        alt={title + ' homepage on desktop'}
+        alt={title + (he ? ' במחשב' : ' homepage on desktop')}
       />
       <Picture
         src={mobile}
@@ -59,21 +68,23 @@ const {
         widths={[390, 780]}
         sizes="(max-width: 600px) 53vw, 18vw"
         loading="eager"
-        alt={title + ' homepage on mobile'}
+        alt={title + (he ? ' בטלפון' : ' homepage on mobile')}
       />
     </figure>
     <dl>
       <div>
-        <dt>Industry</dt>
+        <dt>{he ? 'תחום' : 'Industry'}</dt>
         <dd>{industry}</dd>
       </div>
       <div>
-        <dt>My role</dt>
+        <dt>{he ? 'התפקיד שלי' : 'My role'}</dt>
         <dd>{role}</dd>
       </div>
       <div>
-        <dt>Built with</dt>
-        <dd>{tools.join(', ')}</dd>
+        <dt>{he ? 'טכנולוגיות' : 'Built with'}</dt>
+        <dd>
+          <bdi dir="ltr">{tools.join(', ')}</bdi>
+        </dd>
       </div>
     </dl>
     <div class="story grid">
@@ -98,19 +109,57 @@ const {
         sizes="(max-width: 820px) 86vw, 76vw"
         alt={detailAlt}
       />
-      <figcaption>Course formats and syllabus on the live site, in Hebrew.</figcaption>
+      <figcaption>
+        {he
+          ? 'מסלולי הלימוד ותוכנית הקורס כפי שהם מוצגים באתר.'
+          : 'Course formats and syllabus on the live site, in Hebrew.'}
+      </figcaption>
     </figure>
+    <div class="see-also">
+      <a class="underlined" href={home + 'services/web-development/'}>
+        {he ? 'בניית אתר לעסק שלכם' : 'Website development for your business'}
+      </a>
+      <a class="underlined" href={home + 'insights/academy-website/'}>
+        {he ? 'איך מתכננים אתר לשני קהלים' : 'Designing for two audiences'}
+      </a>
+    </div>
   </article>
   <div class="closing">
     <h2>
-      What would you <em>like to build?</em>
+      {he ? (
+        <>
+          מה תרצו <em>לבנות?</em>
+        </>
+      ) : (
+        <>
+          What would you <em>like to build?</em>
+        </>
+      )}
     </h2>
-    <a class="cta" href="/#contact">
-      Start a project <ArrowUpRight aria-hidden="true" />
+    <a class="cta" href={home + '#contact'}>
+      {he ? 'בואו נדבר על הפרויקט' : 'Start a project'} <ArrowUpRight aria-hidden="true" />
     </a>
   </div>
 </Site>
 <style>
+  .see-also {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-block-start: 2rem;
+    font-size: var(--copy);
+    color: var(--blue);
+  }
+  :global([dir='rtl']) .opening h1 {
+    font-size: min(8vw, 9rem);
+    line-height: 1.08;
+  }
+  @media (max-width: 820px) {
+    :global([dir='rtl']) .opening h1 {
+      font-size: 14vw;
+    }
+  }
   .back {
     display: inline-flex;
     gap: 0.4em;
