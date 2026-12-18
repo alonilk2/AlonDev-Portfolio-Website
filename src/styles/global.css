@@ -174,15 +174,9 @@ em {
   font-weight: 100 900;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Frank Ruhl Libre';
-  src: url('@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-500-normal.woff2') format('woff2');
-  font-weight: 400 600;
-  font-display: swap;
-}
 :root[dir='rtl'] {
   font-family: Heebo, Manrope, Arial, sans-serif;
-  --serif: 'Frank Ruhl Libre', Heebo, serif;
+  --serif: Heebo, Manrope, Arial, sans-serif;
 }
 :root[dir='rtl']
   :is(h1, h2, h3, h4, p, li, span, nav, a, button, label, input, textarea, select, summary, dt, dd, em) {
@@ -192,9 +186,11 @@ em {
   letter-spacing: -0.028em;
   line-height: 1.1;
 }
-:root[dir='rtl'] em {
-  font-style: normal !important;
-  font-weight: 500;
+:root[dir='rtl'] :is(h1, h2, h3) em {
+  font-family: inherit;
+  font-weight: inherit;
+  font-style: normal;
+  letter-spacing: inherit;
 }
 :root[dir='rtl'] :is(.cta, .underlined, footer a, .back, #contact-form button) svg {
   scale: -1 1;
