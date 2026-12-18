@@ -32,6 +32,28 @@ for (const lang of ['en', 'he']) {
       await expect(page.locator('#lp-lines tr')).toHaveCount(7);
       await expect(page.locator('#lp-refine')).toBeHidden();
       await expect(page.locator('#lp-cost')).toContainText('₪');
+      const reference = await page.locator('#lp-reference').innerText();
+      expect(reference).toMatch(/^DEMO-[0-9A-F]{8}$/);
+      await expect(page.locator('#lp-record-goal')).toHaveText(await page.locator('#lp-goal').innerText());
+      await page.locator('#lp-stage').selectOption('discovery');
+      await page.locator('#lp-meeting summary').press('Enter');
+      await page.locator('#lp-when').fill('2030-07-24T14:30');
+      const eventWait = page.waitForEvent('download');
+      await page.locator('#lp-calendar button').click();
+      const calendar = await eventWait;
+      expect(calendar.suggestedFilename()).toBe('leadpilot-' + reference + '.ics');
+      const ics = await readFile(await calendar.path(), 'utf8');
+      expect(ics).toMatch(/^BEGIN:VCALENDAR\r\n/);
+      expect(ics).not.toMatch(/^(?:ATTENDEE|ORGANIZER|METHOD|CONTACT)[;:]/m);
+      for (const line of ics.split('\r\n')) expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75);
+      const start = await page.evaluate(() => new Date('2030-07-24T14:30').getTime());
+      const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace('.000', '');
+      expect(ics).toContain('DTSTART:' + stamp(start));
+      expect(ics).toContain('DTEND:' + stamp(start + 1800000));
+      const agenda = await page.locator('#lp-agenda li').allInnerTexts();
+      expect(ics.replace(/\r\n /g, '').replace(/\\([,;\\])/g, '$1')).toContain(
+        'DESCRIPTION:' + agenda.join('\\n'),
+      );
       for (const width of [320, 375, 820, 821, 1081, 1440]) {
         await page.setViewportSize({ width, height: 850 });
         expect(
@@ -55,6 +77,8 @@ for (const lang of ['en', 'he']) {
       const markdown = await readFile(await download.path(), 'utf8');
       expect(markdown).toContain(await draft.inputValue());
       expect(markdown).toContain('- [x]');
+      expect(markdown).toContain(reference);
+      expect(markdown).toContain(he ? 'בירור צרכים' : 'Discovery');
       const message = page.locator('#contact-message');
       await message.fill('Existing notes.');
       await expect(page.locator('#lp-transfer')).toBeDisabled();
@@ -68,6 +92,9 @@ for (const lang of ['en', 'he']) {
       }
       await page.locator('#lp-reset').click();
       await expect(page.locator('#lp-output')).toBeHidden();
+      await expect(page.locator('#lp-when')).toHaveValue('');
+      await expect(page.locator('#lp-stage')).toHaveValue('new');
+      await expect(page.locator('#lp-reference')).toBeEmpty();
       expect(posts).toEqual([]);
     },
   );
@@ -92,9 +119,14 @@ test('live intake submits only requested fields, handles an unavailable model an
   await expect(page.locator('#lp-status')).toContainText('busy');
   await page.locator('#lp-generate').click();
   await expect(page.locator('#lp-goal')).toHaveText('Test goal 2');
+  const reference = await page.locator('#lp-reference').innerText();
+  await page.locator('#lp-stage').selectOption('review');
   await page.locator('#lp-answers textarea').first().fill('Two hours.');
   await page.locator('#lp-refine button').click();
   await expect(page.locator('#lp-goal')).toHaveText('Test goal 3');
+  await expect(page.locator('#lp-reference')).toHaveText(reference);
+  await expect(page.locator('#lp-stage')).toHaveValue('review');
+  await expect(page.locator('#lp-record-goal')).toHaveText('Test goal 3');
   const payload = { lang: 'en', text, rate: 300, answers: [] };
   expect(calls).toEqual([
     payload,

@@ -103,7 +103,7 @@ def clock(minute):
     return f"{minute // 60:02}:{minute % 60:02}"
 
 
-async def run(message, selected, earlier, policy, lang, notify):
+async def run(message, selected, earlier, policy, lang, notify, recovered=None):
     trace = []
 
     def log(tool, args, output, started):
@@ -196,6 +196,26 @@ async def run(message, selected, earlier, policy, lang, notify):
             for p in result["plans"]
         ],
     )
+    # A time-bounded search under a tighter budget can miss a solution it
+    # already found. Keep and reverify the exact plan shown in the preview.
+    if recovered:
+        if engine.verify(state, combined, policy, recovered):
+            raise Clarify("stale")
+        recovered = {**recovered, "id": "balanced", "solverStatus": "FEASIBLE"}
+        others = [
+            p
+            for p in result["plans"]
+            if p["id"] != "balanced"
+            and p["assignments"] != recovered["assignments"]
+            and len(p["unassigned"]) <= len(recovered["unassigned"])
+        ]
+        result["plans"] = [recovered, *others]
+        log(
+            "restore_preview",
+            {},
+            {"covered": len(recovered["assignments"]), "cost": recovered["cost"]},
+            monotonic(),
+        )
     prior = {a["jobId"]: a for a in state["assignments"]}
     staff = {w["id"]: w for w in result["workers"]}
     jobs = {j["id"]: j for j in result["jobs"]}
@@ -266,6 +286,7 @@ async def run(message, selected, earlier, policy, lang, notify):
                     "budget": max(policy["budget"], candidate["cost"]),
                 },
             }
+            result["_candidate"] = candidate
     log(
         "request_approval",
         {},

@@ -285,45 +285,48 @@
     white-space: pre-line;
   }
   #lp-record {
-    min-width:0;
+    min-width: 0;
   }
-  #lp-record h4, #lp-record .lp-row, #lp-meeting {
-    margin-block:1em 0.25em;
-    gap:0.5em 0.9em;
+  #lp-record h4,
+  #lp-record .lp-row,
+  #lp-meeting {
+    margin-block: 1em 0.25em;
+    gap: 0.5em 0.9em;
   }
-  #lp-record select, #lp-when {
-    max-width:100%;
-    min-width:0;
-    padding:0.5em;
-    min-height:44px;
-    border:1px solid #82837b;
-    background:white;
-    color:var(--ink);
-    font:inherit;
-    border-radius:5px;
+  #lp-record select,
+  #lp-when {
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.5em;
+    min-height: 44px;
+    border: 1px solid #82837b;
+    background: white;
+    color: var(--ink);
+    font: inherit;
+    border-radius: 5px;
   }
   #lp-when {
-    display:block;
-    margin-block:0.4em;
+    display: block;
+    margin-block: 0.4em;
   }
   #lp-meeting {
-    border-block-start:1px solid var(--line);
-    padding-top:0.65em;
+    border-block-start: 1px solid var(--line);
+    padding-top: 0.65em;
   }
   #lp-meeting summary {
-    color:#1c32db;
-    font-weight:700;
-    cursor:pointer;
-    padding-block:0.4rem;
+    color: #1c32db;
+    font-weight: 700;
+    cursor: pointer;
+    padding-block: 0.4rem;
   }
   #lp-reference {
-    font-weight:750;
-    margin-inline-start:0.3em;
+    font-weight: 750;
+    margin-inline-start: 0.3em;
   }
   .lp-caption {
-    font-size:1rem;
-    color:var(--muted);
-    margin-block:0.5rem 1rem;
+    font-size: 1rem;
+    color: var(--muted);
+    margin-block: 0.5rem 1rem;
   }
   #lp-create-task,
   #lp-local-task {

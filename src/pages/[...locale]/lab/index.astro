@@ -2,6 +2,8 @@
 import Site from '../../../layouts/Site.astro';
 import Contact from '../../../components/Contact.astro';
 import { locales, rootFor } from '../../../lib/catalog';
+import { readFile } from 'node:fs/promises';
+import type { Plan, Scenario } from '../../../lab/types';
 import {
   ArrowUpRight,
   Activity,
@@ -22,6 +24,23 @@ export const getStaticPaths = locales;
 const he = Astro.params.locale === 'he';
 const t = (en: string, il: string) => (he ? il : en);
 const root = rootFor(he);
+const recordings = JSON.parse(await readFile('public/lab-data/board.json', 'utf8')).scenarios as Scenario[];
+const evidence = await Promise.all(
+  recordings.map(async (scenario) => {
+    const data = JSON.parse(
+      await readFile('public/lab-data/' + scenario.id + '-' + (he ? 'he' : 'en') + '.json', 'utf8'),
+    );
+    const plan: Plan = data.plans[0];
+    return {
+      name: scenario.title[he ? 'he' : 'en'],
+      total: data.jobs.length,
+      covered: plan.assignments.length,
+      cost: plan.cost,
+      ms: data.ms,
+      open: plan.unassigned.length,
+    };
+  }),
+);
 ---
 
 <Site
@@ -222,6 +241,48 @@ const root = rootFor(he);
         </div>
         <div id="timeline"></div>
       </section>
+      <details class="o-panel o-pad o-evals">
+        <summary>
+          {t('Benchmark · six recorded scenarios', 'תוצאות הבדיקה בששת התרחישים')}
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <p>
+          {t(
+            'First verified plan for each structured input, with a ₪500 cap, moves and overtime allowed. Elapsed time includes tool calls and scheduling on the review machine. No language model or external service was used for these presets.',
+            'ההצעה המאומתת הראשונה לכל תרחיש מובנה, בתקציב 500 ₪ עם אפשרות להזזת ביקורים ולשעות נוספות. הזמנים כוללים הפעלת כלים וחישוב שיבוצים במחשב הבדיקה. בתרחישים המובנים אין פניות למודל שפה או לשירות חיצוני.',
+          )}
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>{t('Scenario', 'תרחיש')}</th>
+              <th>{t('Covered', 'שובצו')}</th>
+              <th>{t('Open', 'לטיפול')}</th>
+              <th>{t('Extra cost', 'תוספת')}</th>
+              <th>{t('Time', 'זמן')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {evidence.map((row) => (
+              <tr>
+                <th scope="row">{row.name}</th>
+                <td>
+                  <bdi dir="ltr">
+                    {row.covered}/{row.total}
+                  </bdi>
+                </td>
+                <td>{row.open}</td>
+                <td>
+                  <bdi dir="ltr">₪{row.cost}</bdi>
+                </td>
+                <td>
+                  <bdi dir="ltr">{(row.ms / 1000).toFixed(2)}s</bdi>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
       <details class="o-panel o-pad o-guide">
         <summary>
           {t('Scenario guide, constraints & estimates', 'הסבר על התרחישים, האילוצים וחישוב העלויות')}

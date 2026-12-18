@@ -17,7 +17,7 @@ type Result = {
   ms: number;
   run: string;
   plans: Option[];
-  recovery?: {covered:number; cost:number; policy:Policy};
+  recovery?: { covered: number; cost: number; policy: Policy };
   usage: { model: string | null; tokens: number };
 };
 type Board = { state: State & { travel: number }; scenarios: Scenario[]; modelReady?: boolean };
@@ -39,6 +39,7 @@ const labels: Record<string, string> = {
   read_incident: t('Read incident', 'קליטת האירוע'),
   interpret_incident: t('Interpret message', 'פירוש ההודעה'),
   revise_policy: t('Revise constraints', 'עדכון אילוצים'),
+  restore_preview: t('Recheck saved alternative', 'אימות חוזר של החלופה השמורה'),
   get_schedule: t('Load commitments', 'טעינת היומן'),
   get_customer_history: t('Check booking', 'בדיקת הביקור'),
   check_inventory: t('Check stock', 'בדיקת מלאי'),
@@ -106,11 +107,13 @@ function view() {
   if (result) {
     $('gate').textContent = applied
       ? t('Applied to the demo board', 'השיבוץ נשמר ביומן ההדגמה')
-      : offline ? t('Saved plan · preview only','תוכנית שמורה לצפייה')
-      : old ? t('Switch to Proposed to approve changes.', 'חזרו לתצוגת ההצעה כדי לאשר את השינוי.')
-      : result.plans[pick].unassigned.length
-        ? t('Unassigned visits go to manual review','קריאות ללא שיבוץ יועברו לטיפול ידני')
-        : t('Verified · awaiting approval','השיבוץ נבדק וממתין לאישור');
+      : offline
+        ? t('Saved plan · preview only', 'תוכנית שמורה לצפייה')
+        : old
+          ? t('Switch to Proposed to approve changes.', 'חזרו לתצוגת ההצעה כדי לאשר את השינוי.')
+          : result.plans[pick].unassigned.length
+            ? t('Unassigned visits go to manual review', 'קריאות ללא שיבוץ יועברו לטיפול ידני')
+            : t('Verified · awaiting approval', 'השיבוץ נבדק וממתין לאישור');
   }
   cleanup.forEach((fn) => fn());
   const current = !old ? result : null,
@@ -249,21 +252,33 @@ function showPlan() {
       return el;
     }),
   );
-  const suggestion=data.recovery;
-  const recovery=$('recovery');
-  recovery.hidden=!suggestion||applied||offline||suggestion.covered<=plan.assignments.length;
-  if(suggestion && !recovery.hidden){
-    const {budget,allowMoves,allowOvertime}=suggestion.policy;
-    const conditions=[
-      ...(allowMoves&&!data.policy.allowMoves?[t('move bookings','הזזת תורים')]:[]),
-      ...(allowOvertime&&!data.policy.allowOvertime?[t('allow overtime','שעות נוספות')]:[]),
-      ...(budget>data.policy.budget?[t('budget of ₪','תקציב של ₪')+budget]:[]),
+  const suggestion = data.recovery;
+  const recovery = $('recovery');
+  recovery.hidden = !suggestion || applied || offline || suggestion.covered <= plan.assignments.length;
+  if (suggestion && !recovery.hidden) {
+    const { budget, allowMoves, allowOvertime } = suggestion.policy;
+    const conditions = [
+      ...(allowMoves && !data.policy.allowMoves ? [t('move bookings', 'הזזת תורים')] : []),
+      ...(allowOvertime && !data.policy.allowOvertime ? [t('allow overtime', 'שעות נוספות')] : []),
+      ...(budget > data.policy.budget ? [t('budget of ₪', 'תקציב של ₪') + budget] : []),
     ];
-    const note=element('p','',t('A separate check covered '+suggestion.covered+' visits for ₪'+suggestion.cost+'. Requires ',
-      'בבדיקה נפרדת נמצא שיבוץ ל־'+suggestion.covered+' ביקורים בעלות ₪'+suggestion.cost+'. נדרש שינוי באילוצים — ')+conditions.join(' · '));
-    const tryIt=element('button','o-plain',t('Preview these limits','בדיקת ההצעה החלופית'));
-    tryIt.onclick=()=>{void submit(true,suggestion.policy)};
-    recovery.replaceChildren(note,tryIt);
+    const note = element(
+      'p',
+      '',
+      t(
+        'A separate check covered ' + suggestion.covered + ' visits for ₪' + suggestion.cost + '. Requires ',
+        'בבדיקה נפרדת נמצא שיבוץ ל־' +
+          suggestion.covered +
+          ' ביקורים בעלות ₪' +
+          suggestion.cost +
+          '. נדרש שינוי באילוצים — ',
+      ) + conditions.join(' · '),
+    );
+    const tryIt = element('button', 'o-plain', t('Preview these limits', 'בדיקת ההצעה החלופית'));
+    tryIt.onclick = () => {
+      void submit(true, suggestion.policy);
+    };
+    recovery.replaceChildren(note, tryIt);
   }
   const summary = $('changes');
   const charges = plan.charges;
@@ -309,7 +324,10 @@ function showPlan() {
       ),
     );
     row.onclick = () => {
-      if (old) { old=false; view(); }
+      if (old) {
+        old = false;
+        view();
+      }
       select(job.id);
       map.scrollIntoView({ block: 'center' });
     };
@@ -374,7 +392,13 @@ const post = (name: string, data: unknown) =>
 async function submit(revise: boolean, revisedPolicy?: Policy) {
   if (busy || !planner.reportValidity()) return;
   const prior = revise ? result : null;
-  const message = revisedPolicy?'':revise ? input('followup').value.trim() : active.size ? '' : report.value.trim();
+  const message = revisedPolicy
+    ? ''
+    : revise
+      ? input('followup').value.trim()
+      : active.size
+        ? ''
+        : report.value.trim();
   const scenarios = revise ? [] : Array.from(active);
   if (!revise) clearProposal();
   lock(true);
@@ -395,7 +419,7 @@ async function submit(revise: boolean, revisedPolicy?: Policy) {
         lang,
         message,
         scenarios,
-        policy: revisedPolicy??policy(),
+        policy: revisedPolicy ?? policy(),
         previous: prior?.run,
       });
       if (!response.ok || !response.body)

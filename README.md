@@ -2,7 +2,11 @@
 
 [English website](https://www.alondev.com/) · [האתר בעברית](https://www.alondev.com/he/) · [Project tools](https://www.alondev.com/tools/) · [מדריכי פיתוח](https://www.alondev.com/he/insights/)
 
-A bilingual portfolio for founders and businesses commissioning software. The site uses Astro and TypeScript. Each language has a home page, a client project, six service pages, twelve guides and three local planning tools with two index pages.
+A bilingual portfolio for founders and businesses commissioning software. The site uses Astro and TypeScript. Each language has a home page, a client project, six service pages, twelve guides, three planning tools, an AI engineering overview and two interactive AI demonstrations.
+
+## AI Lab review
+
+Open [the setup and review guide](orchestra/README.md) for the full local model, dispatch optimizer and project discovery tool. A prepared checkout starts with `npm run review`. The plain static build includes labeled recordings for visitors who do not have the local server.
 
 ## Local development
 

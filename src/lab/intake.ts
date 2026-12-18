@@ -38,7 +38,8 @@ function download(content: string, type: string, filename: string) {
 // Fold UTF-8 content lines by octet count, including the continuation space (RFC 5545).
 function foldLine(line: string) {
   const encoder = new TextEncoder();
-  let bytes = 0, output = '';
+  let bytes = 0,
+    output = '';
   for (const character of line) {
     const width = encoder.encode(character).length;
     if (bytes + width > 75) {
@@ -50,7 +51,11 @@ function foldLine(line: string) {
   }
   return output;
 }
-const dateStamp = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const dateStamp = (date: Date) =>
+  date
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}/, '');
 const calendarText = (text: string) => text.replace(/[\\;,]/g, '\\$&').replace(/\r\n|\r|\n/g, '\\n');
 
 export function startIntake() {
@@ -124,7 +129,8 @@ export function startIntake() {
     complete.checked = false;
     el('task-status').textContent = '';
     el('local-task').hidden = true;
-    for (const id of ['record-goal','task','goal','audience','reply','questions','lines',...groups]) el(id).replaceChildren();
+    for (const id of ['record-goal', 'task', 'goal', 'audience', 'reply', 'questions', 'lines', ...groups])
+      el(id).replaceChildren();
     output.hidden = true;
     el('status').textContent = '';
     el('refine-status').textContent = '';
@@ -180,7 +186,11 @@ export function startIntake() {
 
   function show(result: Result) {
     if (!reference.textContent) {
-      const serial = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).toUpperCase().padStart(8, '0');
+      const serial = crypto
+        .getRandomValues(new Uint32Array(1))[0]
+        .toString(16)
+        .toUpperCase()
+        .padStart(8, '0');
       reference.textContent = 'DEMO-' + serial;
     }
     el('record-goal').textContent = result.goal;
@@ -312,8 +322,14 @@ export function startIntake() {
     );
     if (!entries.length || entries.length + answers.length > 6) {
       el('refine-status').textContent = entries.length
-        ? t('You can submit up to six answers across all rounds. Remove a response and try again.', 'אפשר להזין עד שש תשובות בסך הכול. מחקו תשובה ונסו שוב.')
-        : t('Answer at least one question to update the brief.', 'כדי לעדכן את האפיון, ענו על שאלה אחת לפחות.');
+        ? t(
+            'You can submit up to six answers across all rounds. Remove a response and try again.',
+            'אפשר להזין עד שש תשובות בסך הכול. מחקו תשובה ונסו שוב.',
+          )
+        : t(
+            'Answer at least one question to update the brief.',
+            'כדי לעדכן את האפיון, ענו על שאלה אחת לפחות.',
+          );
       return;
     }
     void run([...answers, ...entries], true);
@@ -345,26 +361,38 @@ export function startIntake() {
     );
     complete.focus();
   });
-  when.addEventListener('input',()=>when.setCustomValidity(''));
-  el('calendar').addEventListener('submit',(event)=>{
+  when.addEventListener('input', () => when.setCustomValidity(''));
+  el('calendar').addEventListener('submit', (event) => {
     event.preventDefault();
-    if(!brief || !when.value) return;
+    if (!brief || !when.value) return;
     const start = new Date(when.value);
     // Browsers normalize a nonexistent local time during the spring clock change.
-    if(!Number.isFinite(start.getTime()) || new Date(start.getTime() - start.getTimezoneOffset()*60000).toISOString().slice(0,16) !== when.value) {
+    if (
+      !Number.isFinite(start.getTime()) ||
+      new Date(start.getTime() - start.getTimezoneOffset() * 60000).toISOString().slice(0, 16) !== when.value
+    ) {
       when.setCustomValidity(t('Choose a valid local date and time.', 'בחרו תאריך ושעה מקומיים תקינים.'));
       when.reportValidity();
       return;
     }
     const file = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0','PRODID:-//AlonDev//LeadPilot//EN',
-      'BEGIN:VEVENT', 'UID:' + reference.textContent + '@alondev.com', 'DTSTAMP:' + dateStamp(new Date()),
-      'DTSTART:' + dateStamp(start), 'DTEND:' + dateStamp(new Date(start.getTime() + 30*60000)),
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//AlonDev//LeadPilot//EN',
+      'BEGIN:VEVENT',
+      'UID:' + reference.textContent + '@alondev.com',
+      'DTSTAMP:' + dateStamp(new Date()),
+      'DTSTART:' + dateStamp(start),
+      'DTEND:' + dateStamp(new Date(start.getTime() + 30 * 60000)),
       'SUMMARY:' + t('Discovery call', 'שיחת היכרות') + ' · ' + reference.textContent,
       'DESCRIPTION:' + calendarText(brief.agenda.join('\n')),
-      'END:VEVENT', 'END:VCALENDAR',''
-    ].map(foldLine).join('\r\n');
-    download(file,'text/calendar','leadpilot-'+reference.textContent+'.ics');
+      'END:VEVENT',
+      'END:VCALENDAR',
+      '',
+    ]
+      .map(foldLine)
+      .join('\r\n');
+    download(file, 'text/calendar', 'leadpilot-' + reference.textContent + '.ics');
   });
   proposal.addEventListener('input', () => {
     approve.checked = false;
@@ -419,7 +447,7 @@ export function startIntake() {
       '# ' + el('title').textContent,
       el('meta').textContent,
       t('Sample ID', 'מזהה לדוגמה') + ' · ' + reference.textContent,
-      t('Pipeline stage','שלב הטיפול') + ' · ' + stage.selectedOptions[0].textContent,
+      t('Pipeline stage', 'שלב הטיפול') + ' · ' + stage.selectedOptions[0].textContent,
       heading('goal'),
       result.goal,
       heading('audience'),

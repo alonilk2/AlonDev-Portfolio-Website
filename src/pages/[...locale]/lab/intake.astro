@@ -236,8 +236,14 @@ const sections = [
         </div>
         <div id="lp-record">
           <h3>{he ? 'כרטיס פנייה מקומי' : 'Local lead record'}</h3>
-          <p>{he ? 'מזהה לדוגמה' : 'Sample ID'} <bdi id="lp-reference" dir="ltr"></bdi></p>
-          <p class="lp-caption">{he ? 'הכרטיס קיים רק בעמוד הזה ונמחק באיפוס או ברענון.' : 'This record stays on this page until reset or reload.'}</p>
+          <p>
+            {he ? 'מזהה לדוגמה' : 'Sample ID'} <bdi id="lp-reference" dir="ltr"></bdi>
+          </p>
+          <p class="lp-caption">
+            {he
+              ? 'הכרטיס קיים רק בעמוד הזה ונמחק באיפוס או ברענון.'
+              : 'This record stays on this page until reset or reload.'}
+          </p>
           <div class="lp-row">
             <label for="lp-stage">{he ? 'שלב הטיפול' : 'Pipeline stage'}</label>
             <select id="lp-stage" autocomplete="off">
@@ -261,11 +267,22 @@ const sections = [
             <summary>{he ? 'תכנון שיחת היכרות ביומן' : 'Plan a discovery call'}</summary>
             <form id="lp-calendar" autocomplete="off">
               <p id="lp-calendar-help" class="lp-caption">
-                {he ? 'הקובץ כולל שיחה של 30 דקות לפי השעה המקומית שלכם ואת סדר היום מהאפיון. לא נשלחות הזמנות ולא נקבעת פגישה עם אלון.' : 'Download a 30-minute event in your local time with the agenda above. No invitations are sent and no meeting is booked with Alon.'}
+                {he
+                  ? 'הקובץ כולל שיחה של 30 דקות לפי השעה המקומית שלכם ואת סדר היום מהאפיון. לא נשלחות הזמנות ולא נקבעת פגישה עם אלון.'
+                  : 'Download a 30-minute event in your local time with the agenda above. No invitations are sent and no meeting is booked with Alon.'}
               </p>
               <label for="lp-when">{he ? 'תאריך ושעת התחלה' : 'Start date and time'}</label>
-              <input id="lp-when" type="datetime-local" required dir="ltr" aria-describedby="lp-calendar-help" />
-              <button type="submit"><Download size={19} aria-hidden="true" />{he ? 'הורדת קובץ יומן' : 'Download calendar file'} (.ics)</button>
+              <input
+                id="lp-when"
+                type="datetime-local"
+                required
+                dir="ltr"
+                aria-describedby="lp-calendar-help"
+              />
+              <button type="submit">
+                <Download size={19} aria-hidden="true" />
+                {he ? 'הורדת קובץ יומן' : 'Download calendar file'} <bdi dir="ltr">(.ics)</bdi>
+              </button>
             </form>
           </details>
         </div>

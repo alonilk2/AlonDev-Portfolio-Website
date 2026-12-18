@@ -1,16 +1,20 @@
 #recovery:not([hidden]) {
-  display:flex;
-  gap:12px;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  padding:14px;
-  background:#f2f4fb;
-  border-radius:12px;
-  margin-block:16px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 14px;
+  background: #f2f4fb;
+  border-radius: 12px;
+  margin-block: 16px;
 }
-.orchestra .o-charges {padding-block:12px}
-.o-revision .o-plain {white-space:nowrap}
+.orchestra .o-charges {
+  padding-block: 12px;
+}
+.o-revision .o-plain {
+  white-space: nowrap;
+}
 .orchestra {
   --accent: #4146e8;
   --deep: #171b38;
@@ -616,4 +620,20 @@
   .o-revision input {
     font-size: 16px;
   }
+}
+.o-evals table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: clamp(12px, 1.1vw, 16px);
+}
+.o-evals :is(th, td) {
+  padding: 12px clamp(2px, 0.6vw, 12px);
+  border-block-start: 1px solid var(--hair);
+  text-align: start;
+}
+.o-evals th {
+  font-weight: 650;
+}
+.o-evals thead {
+  color: var(--secondary);
 }

@@ -190,6 +190,36 @@ def fake_dispatch(monkeypatch, call, **limits):
     monkeypatch.setattr(model, "dispatch", dispatch)
 
 
+def test_hard_limits_and_reported_delays_survive_partial_model_extraction(
+    client, monkeypatch
+):
+    fake_dispatch(
+        monkeypatch, {"tool": "absence", "target": "w2", "minutes": 0}, moves="deny"
+    )
+    result = review(
+        client,
+        message="Amir is ill. Add 15 minutes downtown traffic. At most 150 shekels, no overtime.",
+    )
+    assert result["policy"] == {
+        "budget": 150,
+        "allowOvertime": False,
+        "allowMoves": True,
+    }
+    assert {"type": "traffic", "minutes": 15} in result["events"]
+
+
+def test_preview_reuses_only_the_verified_candidate_after_explicit_change(client):
+    initial = review(client, scenarios=["absence"], policy={"budget": 0})
+    assert all(p["cost"] == 0 for p in initial["plans"])
+    assert "_candidate" not in initial
+    suggestion = initial["recovery"]
+    recovered = review(client, previous=initial["run"], policy=suggestion["policy"])
+    assert recovered["plans"][0]["cost"] == suggestion["cost"]
+    assert len(recovered["plans"][0]["assignments"]) == suggestion["covered"] == 24
+    assert approve(client, initial).status_code == 409
+    assert approve(client, recovered).status_code == 200
+
+
 def test_text_can_tighten_but_not_relax_limits(client, monkeypatch):
     fake_dispatch(
         monkeypatch,

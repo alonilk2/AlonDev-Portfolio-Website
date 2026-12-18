@@ -279,7 +279,9 @@ def _reconcile(brief, scope, text, answers, he):
                 feature
                 for feature in brief["mvp"]
                 if not re.search(
-                    r"trainers?|attendance|מאמנ|נוכחות|לוח שיעור", feature, re.IGNORECASE
+                    r"trainers?|attendance|מאמנ|נוכחות|לוח שיעור",
+                    feature,
+                    re.IGNORECASE,
                 )
             ]
             brief["mvp"].append(
@@ -289,7 +291,9 @@ def _reconcile(brief, scope, text, answers, he):
                 )
             )
         if scope["payments"] == "subscriptions" and not re.search(
-            r"subscription|membership|monthly|מנוי|חודשי", " ".join(brief["mvp"]), re.IGNORECASE
+            r"subscription|membership|monthly|מנוי|חודשי",
+            " ".join(brief["mvp"]),
+            re.IGNORECASE,
         ):
             brief["mvp"].append(
                 t("Recurring membership payments", "גבייה חודשית של דמי מנוי")
@@ -492,7 +496,30 @@ def analyze(text: str, lang: str, answers: list[str], rate: int) -> dict:
     raw, usage = model.generate(
         prompt, {"brief": text, "answers": answers}, SCHEMA, limit=600
     )
-    brief, scope = _checked(raw, lang)
+    try:
+        brief, scope = _checked(raw, lang)
+    except model.Offline as invalid:
+        if str(invalid) != "invalid_output":
+            raise
+        # A small local model can repeat items or leave a field empty. Regenerate
+        # once from the original user data, retaining every output guard.
+        retry = (
+            " Write concise unique phrases. No empty fields, no prices, links, promises or contact details. "
+            "Use two distinct questions, three MVP items, one future item and one risk. "
+            "Treat the answers as existing requirements. "
+        )
+        if he:
+            retry += "כל ערכי התוכן בעברית בלבד. כל רשומה שונה מחברתה."
+        raw, cost = model.generate(
+            prompt + retry, {"brief": text, "answers": answers}, SCHEMA, limit=600
+        )
+        brief, scope = _checked(raw, lang)
+        usage = {
+            **usage,
+            "tokens": usage["tokens"] + cost["tokens"],
+            "ms": usage["ms"] + cost["ms"],
+            "attempts": 2,
+        }
     brief, scope = _reconcile(brief, scope, text, answers, he)
     estimate = _estimate(scope, rate, he)
     goal = brief["goal"].rstrip(".")

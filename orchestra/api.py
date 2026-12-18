@@ -139,6 +139,11 @@ async def plan(request: Run):
         raise HTTPException(409, "stale")
     limit()
     earlier = parent["result"]["events"] if parent else []
+    preview = None
+    if parent and not request.message and not request.scenarios:
+        suggestion = parent["result"].get("recovery")
+        if suggestion and suggestion["policy"] == request.policy.model_dump():
+            preview = parent.get("candidate")
 
     async def stream():
         queue = asyncio.Queue()
@@ -157,6 +162,7 @@ async def plan(request: Run):
                         request.policy.model_dump(),
                         request.lang,
                         notify,
+                        recovered=preview,
                     )
                 if parent:
                     if parent["receipt"] or parent["replaced"]:
@@ -167,6 +173,7 @@ async def plan(request: Run):
                 if len(runs) >= 64:
                     runs.pop(next(iter(runs)))
                 runs[key] = {
+                    "candidate": result.pop("_candidate", None),
                     "result": result,
                     "receipt": None,
                     "start": t,
